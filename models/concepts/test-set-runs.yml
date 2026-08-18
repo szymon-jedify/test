@@ -1,0 +1,171 @@
+id: tx_INyctTqO
+kind: concept
+name: Test Set Runs
+definition: Tracks executions of regression test templates. Each run represents one
+  execution of a template, capturing when it ran, its status, who triggered it, multiplier
+  configuration, and results of full runs. Use this entity to answer questions about
+  run history, run frequency, run status, which templates were executed, and run duration
+  over time.
+base_query:
+  sql: "WITH regression_test_runs AS\n  (SELECT RUN_ID,\n          TEMPLATE_ID,\n\
+    \          TEMPLATE_NAME,\n          ACCOUNT_ID,\n          USER_ID,\n       \
+    \   RUN_MULTIPLIER,\n          REFRESH_DATA,\n          ENV,\n          STATUS,\n\
+    \          STARTED_AT,\n          COMPLETED_AT,\n          TEST_CASES,\n     \
+    \     CREATED_AT,\n          UPDATED_AT\n   FROM DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS)\n\
+    SELECT *\nFROM regression_test_runs"
+  explanation: 'This base query defines the Test Set Runs entity by extracting comprehensive
+    execution records from the REGRESSION_TEST_RUNS table in the DOGFOODING.ANALYTICS
+    schema. Each row represents a single execution instance of a regression test template,
+    capturing the complete lifecycle of that run from initiation through completion.
+    The query aligns perfectly with the entity definition by tracking when tests ran
+    (STARTED_AT, COMPLETED_AT), their outcomes (STATUS), who triggered them (USER_ID,
+    ACCOUNT_ID), and how they were configured (RUN_MULTIPLIER, REFRESH_DATA, ENV).
+    This provides a complete audit trail of all regression test executions across
+    the platform.
+
+
+    The query selects 14 key columns that serve different analytical purposes. Temporal
+    columns (STARTED_AT, COMPLETED_AT, CREATED_AT, UPDATED_AT) enable time-series
+    analysis of run frequency and duration trends. Identifier columns (RUN_ID, TEMPLATE_ID,
+    TEMPLATE_NAME) link runs to specific test templates and enable aggregation by
+    template. Configuration columns (RUN_MULTIPLIER, REFRESH_DATA, ENV) capture the
+    execution context, allowing analysis of how different settings impact test outcomes.
+    The STATUS column is critical for calculating success rates and identifying problematic
+    runs, while TEST_CASES likely contains detailed results from the execution.
+
+
+    This base query serves as the foundation for comprehensive regression testing
+    analytics. The granularity is at the individual run level, meaning each record
+    represents one complete test execution. There are no time constraints or filters
+    applied, so the query captures the full historical record of all test runs available
+    in the source table. This enables both point-in-time analysis (recent run status)
+    and longitudinal studies (trends over weeks or months). The data scope depends
+    on the retention policy of the underlying table but appears designed to support
+    ongoing operational monitoring and historical trend analysis of the regression
+    testing program.'
+attributes:
+- id: attr_run_id
+  name: RUN ID
+  definition: Unique identifier for each regression test run execution
+  type: id
+  sql: SELECT RUN_ID FROM regression_test_runs
+- id: attr_template_id
+  name: TEMPLATE ID
+  definition: Unique identifier for the template associated with this test run
+  type: id
+  sql: SELECT TEMPLATE_ID FROM regression_test_runs
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Unique identifier for the account that executed this test run
+  type: id
+  sql: SELECT ACCOUNT_ID FROM regression_test_runs
+- id: attr_user_id
+  name: USER ID
+  definition: Unique identifier for the user who triggered this test run
+  type: id
+  sql: SELECT USER_ID FROM regression_test_runs
+- id: attr_run_multiplier
+  name: RUN MULTIPLIER
+  definition: Multiplier value applied to this test run indicating execution repetition
+    factor
+  type: numeric
+  sql: SELECT RUN_MULTIPLIER FROM regression_test_runs
+- id: attr_refresh_data
+  name: REFRESH DATA
+  definition: Flag indicating whether data was refreshed during this test run
+  type: boolean
+  sql: SELECT REFRESH_DATA FROM regression_test_runs
+- id: attr_started_at
+  name: STARTED AT
+  definition: Timestamp when the regression test run was started
+  type: timestamp
+  sql: SELECT STARTED_AT FROM regression_test_runs
+- id: attr_completed_at
+  name: COMPLETED AT
+  definition: Timestamp when the regression test run was completed
+  type: timestamp
+  sql: SELECT COMPLETED_AT FROM regression_test_runs
+- id: attr_test_cases
+  name: TEST CASES
+  definition: Nested JSON object containing detailed test case execution results and
+    metadata
+  type: nested
+  sql: SELECT TEST_CASES FROM regression_test_runs
+- id: attr_created_at
+  name: CREATED AT
+  definition: Timestamp when the test run record was created in the system
+  type: timestamp
+  sql: SELECT CREATED_AT FROM regression_test_runs
+- id: attr_updated_at
+  name: UPDATED AT
+  definition: Timestamp of the most recent update to the test run record
+  type: timestamp
+  sql: SELECT UPDATED_AT FROM regression_test_runs
+- id: attr_template_name
+  name: TEMPLATE NAME
+  definition: Name of the regression test template used for segmenting runs by template
+    type
+  type: text
+  sql: SELECT TEMPLATE_NAME FROM regression_test_runs
+- id: attr_env
+  name: ENV
+  definition: Environment where the test run was executed for segmenting by deployment
+    context
+  type: text
+  sql: SELECT ENV FROM regression_test_runs
+- id: attr_status
+  name: STATUS
+  definition: Current status or outcome of the test run for filtering by execution
+    result
+  type: text
+  sql: SELECT STATUS FROM regression_test_runs
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS
+  columns:
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.RUN_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.TEMPLATE_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.TEMPLATE_NAME
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.USER_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.RUN_MULTIPLIER
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.REFRESH_DATA
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.ENV
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.STATUS
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.STARTED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.COMPLETED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.TEST_CASES
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.CREATED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_RUNS.UPDATED_AT
+  relationship_columns:
+  - regression_test_runs.RUN_ID
+  - regression_test_runs.TEMPLATE_ID
+  - regression_test_runs.TEMPLATE_NAME
+  - regression_test_runs.ACCOUNT_ID
+  - regression_test_runs.USER_ID
+  - regression_test_runs.RUN_MULTIPLIER
+  - regression_test_runs.REFRESH_DATA
+  - regression_test_runs.ENV
+  - regression_test_runs.STATUS
+  - regression_test_runs.STARTED_AT
+  - regression_test_runs.COMPLETED_AT
+  - regression_test_runs.TEST_CASES
+  - regression_test_runs.CREATED_AT
+  - regression_test_runs.UPDATED_AT
+classification:
+  example_questions:
+  - How many test set runs were executed in the last 30 days?
+  - What is the distribution of run statuses across all test executions?
+  - Which templates have been executed most frequently?
+  - What is the average duration of test set runs by template?
+  - How many runs were triggered by each user?
+  - What percentage of runs had the refresh data flag enabled?
+  - Show the trend of daily test run counts over the past 3 months
+  - Which environment has the highest number of test executions?
+  - What is the average run multiplier value used across all runs?
+  - How many test set runs are currently in a failed status?
+  - What is the longest running test execution by duration?
+  - How many unique templates were executed in the last week?
+  - What is the distribution of runs across different accounts?
+  - Show the count of runs by status for each environment
+  - What is the time gap between run creation and run start for all executions?

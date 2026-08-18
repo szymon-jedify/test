@@ -1,0 +1,121 @@
+id: tx_RPjhyvww
+kind: concept
+name: Account Change Event
+definition: 'A temporal event entity that records field-level modifications to a customer/account
+  profile. Each record represents a change to a single attribute of an account, capturing
+  the previous value, new value, actor responsible, source system, and timestamp.
+  This entity enables: • temporal reasoning • auditability • customer state reconstruction
+  • change pattern analysis'
+base_query:
+  sql: "WITH account_audit_changes AS\n  (SELECT ACCOUNT_ID,\n          CUSTOMER_NAME,\n\
+    \          FIELD_NAME,\n          OLD_VALUE,\n          NEW_VALUE,\n         \
+    \ CHANGED_AT,\n          CHANGED_BY,\n          SOURCE\n   FROM DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS)\n\
+    SELECT *\nFROM account_audit_changes"
+  explanation: 'This base query defines the Account Change Event entity by extracting
+    comprehensive field-level audit records from the ACCOUNT_CHANGE_LOGS table in
+    the production environment. Each record represents a discrete modification to
+    a single attribute of a customer or account profile, capturing the complete context
+    of the change including what changed (FIELD_NAME), the before and after states
+    (OLD_VALUE, NEW_VALUE), when it occurred (CHANGED_AT), who made the change (CHANGED_BY),
+    and which system originated the change (SOURCE). This granular approach to change
+    tracking enables organizations to maintain a complete temporal history of account
+    modifications, supporting compliance requirements, fraud detection, and customer
+    service investigations.
+
+
+    The query establishes a foundational dataset that serves multiple analytical purposes.
+    By capturing every field-level change with its full context, it enables temporal
+    reasoning - allowing analysts to reconstruct the exact state of any account at
+    any point in time by replaying changes chronologically. The CHANGED_BY and SOURCE
+    columns provide auditability, making it possible to trace who or what system made
+    specific modifications, which is critical for security audits and regulatory compliance.
+    The structure also supports change pattern analysis, where organizations can identify
+    unusual modification behaviors, detect data quality issues, or understand how
+    customer profiles evolve over their lifecycle.
+
+
+    This base query provides the raw material for sophisticated analytical attributes
+    and dimensions. The CHANGED_AT timestamp enables time-series analysis of change
+    velocity and patterns, while FIELD_NAME allows segmentation by attribute type
+    (e.g., contact information changes vs. financial data changes). The ACCOUNT_ID
+    serves as the primary key for joining to other customer data, and the OLD_VALUE/NEW_VALUE
+    pairs enable delta analysis and value transition tracking. The query''s simplicity
+    - a straightforward SELECT without complex transformations - ensures that downstream
+    attributes can flexibly aggregate, filter, and analyze change events according
+    to specific business needs, whether that''s calculating change frequency metrics,
+    identifying high-risk modifications, or building customer engagement scores based
+    on profile update patterns.'
+attributes:
+- id: attr_old_value
+  name: OLD VALUE
+  definition: The previous value of the account attribute before the change was made,
+    capturing the prior state for audit and temporal analysis
+  type: text
+  sql: SELECT OLD_VALUE FROM account_audit_changes
+- id: attr_new_value
+  name: NEW VALUE
+  definition: The new value assigned to the account attribute after the change event,
+    representing the updated state
+  type: text
+  sql: SELECT NEW_VALUE FROM account_audit_changes
+- id: attr_changed_at
+  name: CHANGED AT
+  definition: The timestamp when the account field change occurred, enabling temporal
+    analysis and change pattern tracking
+  type: timestamp
+  sql: SELECT CHANGED_AT FROM account_audit_changes
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Unique identifier for the account that experienced the change, used
+    to segment and filter changes by specific accounts
+  type: text
+  sql: SELECT ACCOUNT_ID FROM account_audit_changes
+- id: attr_customer_name
+  name: CUSTOMER NAME
+  definition: The name of the customer or business associated with the account that
+    experienced the change event, providing customer context for audit and tracking
+    purposes
+  sql: SELECT CUSTOMER_NAME FROM account_audit_changes
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS
+  columns:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CUSTOMER_NAME
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.FIELD_NAME
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.OLD_VALUE
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.NEW_VALUE
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CHANGED_AT
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CHANGED_BY
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.SOURCE
+  relationship_columns:
+  - account_audit_changes.ACCOUNT_ID
+  - account_audit_changes.CUSTOMER_NAME
+  - account_audit_changes.FIELD_NAME
+  - account_audit_changes.OLD_VALUE
+  - account_audit_changes.NEW_VALUE
+  - account_audit_changes.CHANGED_AT
+  - account_audit_changes.CHANGED_BY
+  - account_audit_changes.SOURCE
+classification:
+  example_questions:
+  - What is the old value for a specific account change event?
+  - What is the new value assigned after an account field was modified?
+  - When did a particular account field change occur?
+  - What is the account ID for a specific change event?
+  - What is the customer name associated with an account change event?
+  - Which field name was modified in a specific account change event?
+  - Who made a particular change to an account field?
+  - What source system originated a specific account change?
+  - What was the previous value before an account attribute was updated?
+  - What timestamp was recorded when an account modification happened?
+  - Which account experienced a specific change event?
+  - What is the customer name for an account that had a field modified?
+  - What are all the field-level details captured for a single account change event?
+  - Which actor was responsible for making a change to an account profile?
+  - What are the before and after values for a specific account attribute change?
+semantic_dimension_ids:
+- sem_dim_AoACtMZT
+- sem_dim_HUoKRRIq
+- sem_dim_DcOWfLXe
+- sem_dim_GzRZXZpv

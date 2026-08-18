@@ -1,0 +1,41 @@
+id: tx_fzjQMDWS
+kind: concept
+name: ZZ Rel Test D
+definition: Throwaway node D for testing scoped relations (where_clause round-trip).
+  Safe to discard. adfads
+base_query:
+  sql: WITH zz_rel_test_d AS (SELECT ACCOUNT_ID, CUSTOMER_NAME, CHANGED_AT FROM DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS)
+    SELECT * FROM zz_rel_test_d
+attributes:
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Account identifier (throwaway test).
+  sql: SELECT ACCOUNT_ID FROM zz_rel_test_d
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS
+  columns:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CUSTOMER_NAME
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CHANGED_AT
+  relationship_columns:
+  - zz_rel_test_d.ACCOUNT_ID
+  - zz_rel_test_d.CUSTOMER_NAME
+  - zz_rel_test_d.CHANGED_AT
+classification:
+  example_questions:
+  - What account IDs are in ZZ Rel Test D?
+  - Show me the account identifiers from this test entity
+  - What customer names are associated with the accounts?
+  - Display the account ID for all records
+  - What are the changed at timestamps in the data?
+  - List all account IDs and customer names
+  - Show me the account ID, customer name, and changed at information
+  - What data is available in ZZ Rel Test D?
+  - Retrieve all account identifiers and their corresponding customer names
+  - What are the account change timestamps?
+  - Display account ID along with when it was changed
+  - Show customer names and their change timestamps
+  - What account information is tracked in this test entity?
+  - List the account IDs with their associated change dates
+  - What are all the fields available for accounts in ZZ Rel Test D?

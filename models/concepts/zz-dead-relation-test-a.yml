@@ -1,0 +1,38 @@
+id: tx_LmZRSyrr
+kind: concept
+name: ZZ Dead Relation Test A
+definition: Throwaway node A for testing delete_dead_relation. Safe to discard.
+base_query:
+  sql: "WITH zz_test_a AS\n  (SELECT ACCOUNT_ID,\n          CUSTOMER_NAME\n   FROM\
+    \ DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS)\nSELECT *\nFROM zz_test_a"
+  explanation: Throwaway test node A over account change logs.
+attributes:
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Account identifier (throwaway test).
+  sql: SELECT ACCOUNT_ID FROM zz_test_a
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS
+  columns:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CUSTOMER_NAME
+  relationship_columns:
+  - zz_test_a.ACCOUNT_ID
+  - zz_test_a.CUSTOMER_NAME
+classification:
+  example_questions:
+  - What account IDs are in ZZ Dead Relation Test A?
+  - Show me all account IDs from ZZ Dead Relation Test A
+  - What customer names are available in ZZ Dead Relation Test A?
+  - List all customer names in ZZ Dead Relation Test A
+  - What are the account IDs and customer names in ZZ Dead Relation Test A?
+  - Show me all records from ZZ Dead Relation Test A
+  - What data is available in ZZ Dead Relation Test A?
+  - Retrieve all account identifiers from ZZ Dead Relation Test A
+  - What information exists in ZZ Dead Relation Test A?
+  - Display the account IDs and corresponding customer names from ZZ Dead Relation
+    Test A
+  - What accounts are tracked in ZZ Dead Relation Test A?
+  - Show me the complete list of accounts in ZZ Dead Relation Test A
+  - What customer information is stored in ZZ Dead Relation Test A?

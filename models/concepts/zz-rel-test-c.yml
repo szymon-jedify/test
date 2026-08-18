@@ -1,0 +1,44 @@
+id: tx_EkWCtUJp
+kind: concept
+name: ZZ Rel Test C
+definition: Throwaway node C for testing scoped relations (where_clause round-trip).
+  Safe to discard.
+base_query:
+  sql: WITH zz_rel_test_c AS (SELECT ACCOUNT_ID, CUSTOMER_NAME, CHANGED_AT FROM DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS)
+    SELECT * FROM zz_rel_test_c
+attributes:
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Account identifier (throwaway test).
+  sql: SELECT ACCOUNT_ID FROM zz_rel_test_c
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS
+  columns:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CUSTOMER_NAME
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CHANGED_AT
+  relationship_columns:
+  - zz_rel_test_c.ACCOUNT_ID
+  - zz_rel_test_c.CUSTOMER_NAME
+  - zz_rel_test_c.CHANGED_AT
+classification:
+  example_questions:
+  - What are the account IDs in ZZ Rel Test C?
+  - Show me all customer names from ZZ Rel Test C
+  - What is the changed at timestamp for accounts in ZZ Rel Test C?
+  - List all account IDs, customer names, and changed at dates from ZZ Rel Test C
+  - Which accounts in ZZ Rel Test C have a relationship with ZZ Rel Test D?
+  - Show me account IDs from ZZ Rel Test C that join with ZZ scoped join test CD
+  - What customer names are available in the test node C?
+  - Display the account change information from ZZ Rel Test C
+  - Which account IDs from ZZ Rel Test C have a changed at time earlier than their
+    corresponding records in ZZ Rel Test D?
+  - Show me the account identifiers stored in ZZ Rel Test C
+  - What are the customer names associated with accounts in the ZZ Rel Test C entity?
+  - List accounts from ZZ Rel Test C that connect to test node D through the scoped
+    join
+  - What account change timestamps are recorded in ZZ Rel Test C?
+  - Show all data fields available for ZZ Rel Test C
+  - Which accounts in test node C have earlier change timestamps compared to test
+    node D?

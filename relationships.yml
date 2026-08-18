@@ -1,0 +1,99 @@
+relations:
+- id: rel_tx_gvustsor_tx_eopzdyvo
+  name: Feedback submitted by account
+  source: tx_gvuSTSOr
+  target: tx_EOpzdYVo
+  cardinality: many_to_one
+  join_keys:
+  - source_column: feedback_analysis.ACCOUNT_ID
+    target_column: account_concepts.ACCOUNT_ID
+- id: rel_tx_gvustsor_tx_jfkgikrg
+  name: Feedback on inquiry
+  source: tx_gvuSTSOr
+  target: tx_jFkgiKRg
+  cardinality: many_to_one
+  join_keys:
+  - source_column: feedback_analysis.INQUIRY_ID
+    target_column: analytics_inquiry_sessions.INQUIRY_ID
+- id: rel_tx_jfkgikrg_tx_eopzdyvo
+  name: Inquiries belong to account
+  source: tx_jFkgiKRg
+  target: tx_EOpzdYVo
+  cardinality: many_to_one
+  join_keys:
+  - source_column: analytics_inquiry_sessions.ACCOUNT_ID
+    target_column: account_concepts.ACCOUNT_ID
+- id: rel_tx_jfkgikrg_tx_pqizwbec
+  name: Inquiries occur within session
+  source: tx_jFkgiKRg
+  target: tx_pQizwBEC
+  cardinality: many_to_one
+  join_keys:
+  - source_column: analytics_inquiry_sessions.SESSION_ID
+    target_column: session_records.SESSION_ID
+- id: rel_tx_pqizwbec_tx_eopzdyvo
+  name: Belongs to
+  source: tx_pQizwBEC
+  target: tx_EOpzdYVo
+  cardinality: many_to_one
+  join_keys:
+  - source_column: session_records.ACCOUNT_ID
+    target_column: account_concepts.ACCOUNT_ID
+- id: rel_tx_zpwucbdk_tx_eopzdyvo
+  name: Test Templates of an Account
+  source: tx_ZPWUcbdk
+  target: tx_EOpzdYVo
+  cardinality: many_to_one
+  join_keys:
+  - source_column: regression_templates.ACCOUNT_ID
+    target_column: account_concepts.ACCOUNT_ID
+- id: rel_tx_sbidjexe_tx_inycttqo
+  name: Cases Per Run
+  source: tx_sbIDjeXe
+  target: tx_INyctTqO
+  cardinality: many_to_one
+  join_keys:
+  - source_column: regression_test_cases.RUN_ID
+    target_column: regression_test_runs.RUN_ID
+- id: rel_tx_inycttqo_tx_zpwucbdk
+  name: Run Per Template
+  source: tx_INyctTqO
+  target: tx_ZPWUcbdk
+  cardinality: many_to_one
+  join_keys:
+  - source_column: regression_test_runs.TEMPLATE_ID
+    target_column: regression_templates.TEMPLATE_ID
+- id: rel_tx_gsrkkirt_tx_sbidjexe
+  name: Instances Per Case
+  source: tx_gSrKKIRT
+  target: tx_sbIDjeXe
+  cardinality: many_to_one
+  join_keys:
+  - source_column: regression_test_instances.RUN_ID
+    target_column: regression_test_cases.RUN_ID
+  - source_column: regression_test_instances.ORIGINAL_INQUIRY_ID
+    target_column: regression_test_cases.ORIGINAL_INQUIRY_ID
+- id: rel_tx_gsrkkirt_tx_jfkgikrg
+  name: Instances Per Inquiry
+  source: tx_gSrKKIRT
+  target: tx_jFkgiKRg
+  cardinality: one_to_one
+  join_keys:
+  - source_column: regression_test_instances.TEST_INQUIRY_ID
+    target_column: analytics_inquiry_sessions.INQUIRY_ID
+- id: rel_tx_rpjhyvww_tx_eopzdyvo
+  name: Change logs per account
+  source: tx_RPjhyvww
+  target: tx_EOpzdYVo
+  cardinality: many_to_one
+  join_keys:
+  - source_column: account_audit_changes.ACCOUNT_ID
+    target_column: account_concepts.ACCOUNT_ID
+- id: rel_tx_ekwctujp_tx_fzjqmdws
+  name: ZZ scoped join test CD
+  source: tx_EkWCtUJp
+  target: tx_fzjQMDWS
+  cardinality: many_to_many
+  join_keys:
+  - source_column: zz_rel_test_c.ACCOUNT_ID
+    target_column: zz_rel_test_d.ACCOUNT_ID

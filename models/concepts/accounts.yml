@@ -1,0 +1,249 @@
+id: tx_EOpzdYVo
+kind: concept
+name: Accounts
+definition: Comprehensive account-level configuration and metadata for business entities
+  using the Jedify platform, including semantic layer settings, data source preferences,
+  operational attributes, business model classifications, and commercial lifecycle
+  stage. This concept represents the complete configuration profile of each customer
+  account. Business-focused profile information for accounts including company descriptions,
+  business models, industry context, and operational metadata. This concept captures
+  the business identity and market positioning of each customer account, providing
+  context for understanding their domain, use cases, and business characteristics.
+  Technical and operational configuration settings for accounts including query processing
+  rules, compiler instructions, data retrieval parameters, utilization and monthly
+  capacity of using jedify app, system optimization flags, and the current stage of
+  each account in the commercial lifecycle (such as active paying customer or proof-of-concept
+  evaluation). This concept represents the technical infrastructure and processing
+  behavior customization for each account's semantic layer and query execution.
+base_query:
+  sql: "WITH account_concepts AS\n  (SELECT _ID,\n          CREATED_AT,\n        \
+    \  UPDATED_AT,\n          LOADED_AT,\n          ACCOUNT_ID,\n          CUSTOMER_NAME,\n\
+    \          BRIEF,\n          BUSINESS_MODEL,\n          ADDITIONAL_NAMES,\n  \
+    \        WEBSITE_URL,\n          ATTRIBUTES_TIME,\n          ATTRIBUTES_COMPILER,\n\
+    \          ATTRIBUTES_FISCAL_YEAR_START_MONTH,\n          ATTRIBUTES_ANSWER_GUIDANCE,\n\
+    \          ATTRIBUTES_CLASSIFICATION_GUIDANCE,\n          ATTRIBUTES_CLASSIFIER_SIM_SEARCH_LIMIT_OVERRIDE,\n\
+    \          ATTRIBUTES_COMPILER_CLARIFICATION,\n          ATTRIBUTES_DATA_RETRIEVAL_TIMEOUT,\n\
+    \          ATTRIBUTES_ENABLE_LONG_RUNNING_QUERIES,\n          ATTRIBUTES_SYNONYMS,\n\
+    \          ATTRIBUTES_GROUNDING,\n          ATTRIBUTES_PRE_GROUNDING,\n      \
+    \    ATTRIBUTES_ADAPTIVE_COMPILER,\n          ATTRIBUTES_OPTIMIZE_SQL,\n     \
+    \     GLOSSARY,\n          PREFERRED_DATA_SOURCE,\n          GROUP_PRIORITIES,\n\
+    \          PARENT_ACCOUNT,\n          SOLUTION_ENGINEER,\n          ACCOUNT_STAGE,\n\
+    \          MONTHLY_PROMPT_CAP,\n          NOTIFICATION_THRESHOLD_PERCENTAGE,\n\
+    \          ACV\n   FROM DOGFOODING.PRODUCTION.ACCOUNTS)\nSELECT *\nFROM account_concepts"
+  explanation: This base query establishes the foundational dataset for account-level
+    descriptive attributes by selecting all fields from the DOGFOODING.PRODUCTION.ACCOUNTS
+    table through the account_concepts CTE. The query provides comprehensive access
+    to account profile information including identification fields (_ID, ACCOUNT_ID),
+    temporal tracking (CREATED_AT, UPDATED_AT), business context (BRIEF, BUSINESS_MODEL),
+    contact information (WEBSITE_URL, ADDITIONAL_NAMES), platform configuration attributes
+    (ATTRIBUTES_TIME, ATTRIBUTES_COMPILER, ATTRIBUTES_FISCAL_YEAR_START_MONTH, etc.),
+    relationship fields (PARENT_ACCOUNT, SOLUTION_ENGINEER), commercial metadata (ACV,
+    MONTHLY_PROMPT_CAP, NOTIFICATION_THRESHOLD_PERCENTAGE), and the ACCOUNT_STAGE
+    field capturing the current commercial lifecycle stage of each account. This materialized
+    view serves as the single source of truth for all account-level descriptive information,
+    enabling business users to understand customer profiles, platform configurations,
+    and operational settings without requiring complex joins or transformations.
+attributes:
+- id: attr_account_identification
+  name: Account identification
+  definition: Core identifiers for the account entity including the internal system
+    ID (_ID) and the business-facing account identifier (ACCOUNT_ID). These fields
+    uniquely identify each customer organization in the Jedify platform and are used
+    for tracking, reporting, and system integration purposes.
+  sql: SELECT _ID, ACCOUNT_ID FROM account_concepts
+- id: attr_account_timeline
+  name: Account timeline
+  definition: Temporal tracking information capturing when the account was initially
+    created (CREATED_AT) and when it was last modified (UPDATED_AT). These timestamp
+    fields provide audit trail capabilities and enable analysis of account lifecycle,
+    onboarding patterns, and configuration change frequency.
+  sql: SELECT CREATED_AT, UPDATED_AT FROM account_concepts
+- id: attr_company_profile
+  name: Company profile
+  definition: Business context and descriptive information about the customer organization
+    including a brief description of their business (BRIEF), their business model
+    classification (BUSINESS_MODEL), alternative company names or DBA names (ADDITIONAL_NAMES),
+    and their primary website URL (WEBSITE_URL). This grouped information provides
+    comprehensive understanding of the customer's business identity and market positioning.
+  sql: SELECT BRIEF, BUSINESS_MODEL, ADDITIONAL_NAMES, WEBSITE_URL FROM account_concepts
+- id: attr_temporal_configuration_settings
+  name: Temporal configuration settings
+  definition: Time-related platform configuration attributes including the time zone
+    or temporal handling settings (ATTRIBUTES_TIME) and the fiscal year start month
+    (ATTRIBUTES_FISCAL_YEAR_START_MONTH). These settings control how the platform
+    handles date calculations, reporting periods, and financial year boundaries for
+    the account.
+  sql: SELECT ATTRIBUTES_TIME, ATTRIBUTES_FISCAL_YEAR_START_MONTH FROM account_concepts
+- id: attr_query_compiler_configuration
+  name: Query compiler configuration
+  definition: Platform settings that control how natural language queries are compiled
+    and executed, including the compiler type or version (ATTRIBUTES_COMPILER), compiler
+    clarification settings (ATTRIBUTES_COMPILER_CLARIFICATION), adaptive compiler
+    enablement (ATTRIBUTES_ADAPTIVE_COMPILER), and SQL optimization flags (ATTRIBUTES_OPTIMIZE_SQL).
+    These configuration attributes determine the query processing behavior and optimization
+    strategies for the account.
+  sql: SELECT ATTRIBUTES_COMPILER, ATTRIBUTES_COMPILER_CLARIFICATION, ATTRIBUTES_ADAPTIVE_COMPILER,
+    ATTRIBUTES_OPTIMIZE_SQL FROM account_concepts
+- id: attr_ai_guidance_configuration
+  name: AI guidance configuration
+  definition: Natural language processing and AI behavior settings including answer
+    guidance instructions (ATTRIBUTES_ANSWER_GUIDANCE), classification guidance rules
+    (ATTRIBUTES_CLASSIFICATION_GUIDANCE), classifier similarity search limit overrides
+    (ATTRIBUTES_CLASSIFIER_SIM_SEARCH_LIMIT_OVERRIDE), grounding instructions (ATTRIBUTES_GROUNDING),
+    and pre-grounding settings (ATTRIBUTES_PRE_GROUNDING). These attributes control
+    how the AI interprets questions, classifies intents, and generates responses for
+    the account.
+  sql: SELECT ATTRIBUTES_ANSWER_GUIDANCE, ATTRIBUTES_CLASSIFICATION_GUIDANCE, ATTRIBUTES_CLASSIFIER_SIM_SEARCH_LIMIT_OVERRIDE,
+    ATTRIBUTES_GROUNDING, ATTRIBUTES_PRE_GROUNDING FROM account_concepts
+- id: attr_query_execution_settings
+  name: Query execution settings
+  definition: Platform configuration controlling query execution behavior including
+    data retrieval timeout limits (ATTRIBUTES_DATA_RETRIEVAL_TIMEOUT) and long-running
+    query enablement flags (ATTRIBUTES_ENABLE_LONG_RUNNING_QUERIES). These settings
+    determine how the platform handles query performance, timeout thresholds, and
+    resource allocation for complex analytical queries.
+  sql: SELECT ATTRIBUTES_DATA_RETRIEVAL_TIMEOUT, ATTRIBUTES_ENABLE_LONG_RUNNING_QUERIES
+    FROM account_concepts
+- id: attr_semantic_layer_configuration
+  name: Semantic layer configuration
+  definition: Business terminology and semantic understanding settings including custom
+    synonyms (ATTRIBUTES_SYNONYMS), business glossary definitions (GLOSSARY), preferred
+    data source specifications (PREFERRED_DATA_SOURCE), and group priority configurations
+    (GROUP_PRIORITIES). These attributes define how the platform understands business
+    language, maps terms to data, and prioritizes data sources for the account.
+  sql: SELECT ATTRIBUTES_SYNONYMS, GLOSSARY, PREFERRED_DATA_SOURCE, GROUP_PRIORITIES
+    FROM account_concepts
+- id: attr_account_name
+  name: Account name
+  definition: The name of the customer or account organization stored in the system.
+    This field provides a human-readable identifier for display and reference purposes,
+    representing the company or organization associated with the account.
+  sql: SELECT CUSTOMER_NAME FROM account_concepts
+- id: attr_parent_account
+  name: Parent account
+  definition: The parent account identifier for accounts that are part of a hierarchical
+    account structure. This field enables tracking of account relationships and organizational
+    hierarchies, linking child accounts to their parent organizations within the platform.
+  sql: SELECT PARENT_ACCOUNT FROM account_concepts
+- id: attr_monthly_prompt_cap
+  name: Monthly prompt cap
+  definition: The maximum number of prompts or usage allowed per account each month
+    in the production environment. This field is used to enforce or analyze account-level
+    usage limits and capacity planning.
+  sql: SELECT MONTHLY_PROMPT_CAP FROM account_concepts
+- id: attr_notification_threshold_percentage
+  name: Notification threshold percentage
+  definition: The percentage threshold at which notifications are triggered for an
+    account, helping manage alerts or warnings based on account activity or usage
+    levels. This setting enables proactive monitoring and communication when accounts
+    approach their limits.
+  sql: SELECT NOTIFICATION_THRESHOLD_PERCENTAGE FROM account_concepts
+- id: attr_annual_contract_value
+  name: Annual contract value
+  definition: Annual Contract Value (ACV) represents the yearly revenue generated
+    from an account, providing insight into the financial value of each customer relationship.
+    This metric is critical for revenue forecasting, account prioritization, and business
+    performance analysis.
+  sql: SELECT ACV FROM account_concepts
+- id: attr_data_load_timestamp
+  name: Data load timestamp
+  definition: The timestamp (with timezone) indicating when this account record was
+    last loaded into the Jedify data warehouse by the ETL/ingestion pipeline (LOADED_AT).
+    This is technical ETL metadata used for data freshness monitoring and incremental
+    load tracking — it does NOT represent a business event and should not be used
+    to analyze account creation, onboarding, or modification activity. For business-level
+    account timelines, use the 'Account timeline' attribute (CREATED_AT, UPDATED_AT)
+    instead.
+  sql: SELECT LOADED_AT FROM account_concepts
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.ACCOUNTS
+  columns:
+  - DOGFOODING.PRODUCTION.ACCOUNTS._ID
+  - DOGFOODING.PRODUCTION.ACCOUNTS.CREATED_AT
+  - DOGFOODING.PRODUCTION.ACCOUNTS.UPDATED_AT
+  - DOGFOODING.PRODUCTION.ACCOUNTS.LOADED_AT
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.ACCOUNTS.CUSTOMER_NAME
+  - DOGFOODING.PRODUCTION.ACCOUNTS.BRIEF
+  - DOGFOODING.PRODUCTION.ACCOUNTS.BUSINESS_MODEL
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ADDITIONAL_NAMES
+  - DOGFOODING.PRODUCTION.ACCOUNTS.WEBSITE_URL
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_TIME
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_COMPILER
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_FISCAL_YEAR_START_MONTH
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_ANSWER_GUIDANCE
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_CLASSIFICATION_GUIDANCE
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_CLASSIFIER_SIM_SEARCH_LIMIT_OVERRIDE
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_COMPILER_CLARIFICATION
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_DATA_RETRIEVAL_TIMEOUT
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_ENABLE_LONG_RUNNING_QUERIES
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_SYNONYMS
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_GROUNDING
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_PRE_GROUNDING
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_ADAPTIVE_COMPILER
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ATTRIBUTES_OPTIMIZE_SQL
+  - DOGFOODING.PRODUCTION.ACCOUNTS.GLOSSARY
+  - DOGFOODING.PRODUCTION.ACCOUNTS.PREFERRED_DATA_SOURCE
+  - DOGFOODING.PRODUCTION.ACCOUNTS.GROUP_PRIORITIES
+  - DOGFOODING.PRODUCTION.ACCOUNTS.PARENT_ACCOUNT
+  - DOGFOODING.PRODUCTION.ACCOUNTS.SOLUTION_ENGINEER
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ACCOUNT_STAGE
+  - DOGFOODING.PRODUCTION.ACCOUNTS.MONTHLY_PROMPT_CAP
+  - DOGFOODING.PRODUCTION.ACCOUNTS.NOTIFICATION_THRESHOLD_PERCENTAGE
+  - DOGFOODING.PRODUCTION.ACCOUNTS.ACV
+  relationship_columns:
+  - account_concepts._ID
+  - account_concepts.CREATED_AT
+  - account_concepts.UPDATED_AT
+  - account_concepts.LOADED_AT
+  - account_concepts.ACCOUNT_ID
+  - account_concepts.CUSTOMER_NAME
+  - account_concepts.BRIEF
+  - account_concepts.BUSINESS_MODEL
+  - account_concepts.ADDITIONAL_NAMES
+  - account_concepts.WEBSITE_URL
+  - account_concepts.ATTRIBUTES_TIME
+  - account_concepts.ATTRIBUTES_COMPILER
+  - account_concepts.ATTRIBUTES_FISCAL_YEAR_START_MONTH
+  - account_concepts.ATTRIBUTES_ANSWER_GUIDANCE
+  - account_concepts.ATTRIBUTES_CLASSIFICATION_GUIDANCE
+  - account_concepts.ATTRIBUTES_CLASSIFIER_SIM_SEARCH_LIMIT_OVERRIDE
+  - account_concepts.ATTRIBUTES_COMPILER_CLARIFICATION
+  - account_concepts.ATTRIBUTES_DATA_RETRIEVAL_TIMEOUT
+  - account_concepts.ATTRIBUTES_ENABLE_LONG_RUNNING_QUERIES
+  - account_concepts.ATTRIBUTES_SYNONYMS
+  - account_concepts.ATTRIBUTES_GROUNDING
+  - account_concepts.ATTRIBUTES_PRE_GROUNDING
+  - account_concepts.ATTRIBUTES_ADAPTIVE_COMPILER
+  - account_concepts.ATTRIBUTES_OPTIMIZE_SQL
+  - account_concepts.GLOSSARY
+  - account_concepts.PREFERRED_DATA_SOURCE
+  - account_concepts.GROUP_PRIORITIES
+  - account_concepts.PARENT_ACCOUNT
+  - account_concepts.SOLUTION_ENGINEER
+  - account_concepts.ACCOUNT_STAGE
+  - account_concepts.MONTHLY_PROMPT_CAP
+  - account_concepts.NOTIFICATION_THRESHOLD_PERCENTAGE
+  - account_concepts.ACV
+classification:
+  example_questions:
+  - What is the account ID and internal system ID for each account?
+  - When was each account created and last updated?
+  - What is the customer name for each account?
+  - What business model is associated with each account?
+  - What is the website URL and brief description for each account?
+  - What are the fiscal year start month settings for each account?
+  - Which accounts have long-running queries enabled?
+  - What is the data retrieval timeout configured for each account?
+  - What compiler type is configured for each account?
+  - What is the preferred data source for each account?
+  - What is the monthly prompt cap set for each account?
+  - What is the annual contract value (ACV) for each account?
+  - What notification threshold percentage is configured for each account?
+  - Which accounts have a parent account relationship?
+  - What are the answer guidance and classification guidance settings for each account?
+semantic_dimension_ids:
+- sem_dim_YycvbPPq
+- sem_dim_JQJJkcsp
+- sem_dim_aYhCUtQJ

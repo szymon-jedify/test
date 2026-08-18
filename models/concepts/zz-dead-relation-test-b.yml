@@ -1,0 +1,33 @@
+id: tx_fFUQykLZ
+kind: concept
+name: ZZ Dead Relation Test B
+definition: Throwaway node B for testing delete_dead_relation. Safe to discard.
+base_query:
+  sql: "WITH zz_test_b AS\n  (SELECT ACCOUNT_ID,\n          CUSTOMER_NAME\n   FROM\
+    \ DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS)\nSELECT *\nFROM zz_test_b"
+  explanation: Throwaway test node B over account change logs.
+attributes:
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Account identifier (throwaway test).
+  sql: SELECT ACCOUNT_ID FROM zz_test_b
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS
+  columns:
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.ACCOUNT_CHANGE_LOGS.CUSTOMER_NAME
+  relationship_columns:
+  - zz_test_b.ACCOUNT_ID
+  - zz_test_b.CUSTOMER_NAME
+classification:
+  example_questions:
+  - What are the account IDs in ZZ Dead Relation Test B?
+  - Show me the customer names in ZZ Dead Relation Test B
+  - List all account IDs and customer names in ZZ Dead Relation Test B
+  - What account identifiers are available in ZZ Dead Relation Test B?
+  - Display the customer names from ZZ Dead Relation Test B
+  - What are the account IDs from the account change logs in ZZ Dead Relation Test
+    B?
+  - Show the account IDs in this test node
+  - What customer names are in this entity?

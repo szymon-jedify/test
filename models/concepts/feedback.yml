@@ -1,0 +1,134 @@
+id: tx_gvuSTSOr
+kind: concept
+name: Feedback
+definition: 'Complete feedback entries submitted by users on inquiries, capturing
+  sentiment, review text, categorization tags, and submission metadata. Represents
+  the full lifecycle of user feedback from creation through updates, enabling comprehensive
+  feedback analysis and quality measurement.
+
+  User and account entities associated with feedback submissions, providing dimensional
+  context about who is providing feedback. Includes user identification through email
+  and ID, and account-level aggregation for organizational feedback analysis.
+
+  The relationship between feedback submissions and the inquiries they evaluate, enabling
+  analysis of which natural language questions and AI-generated responses receive
+  feedback. Provides the critical link between user questions and quality assessments.'
+base_query:
+  sql: "WITH feedback_analysis AS\n  (SELECT _ID,\n          FEEDBACK_ID,\n      \
+    \    INQUIRY_ID,\n          REVIEW,\n          FEEDBACK_TYPE,\n          SELECTED_TAGS,\n\
+    \          CREATED_AT,\n          UPDATED_AT,\n          USER_ID,\n          USER_EMAIL,\n\
+    \          ACCOUNT_ID,\n          CUSTOMER_NAME\n   FROM DOGFOODING.PRODUCTION.FEEDBACKS)\n\
+    SELECT *\nFROM feedback_analysis"
+  explanation: The materialized base query creates a feedback_analysis CTE that selects
+    all core feedback data from the DOGFOODING.ANALYTICS.FEEDBACKS table. This query
+    provides a complete view of user feedback records including unique identifiers
+    (_ID, FEEDBACK_ID), inquiry associations (INQUIRY_ID), feedback content (REVIEW
+    text and FEEDBACK_TYPE for thumbs up/down), categorization (SELECTED_TAGS), temporal
+    tracking (CREATED_AT, UPDATED_AT), and user attribution (USER_ID, USER_EMAIL,
+    ACCOUNT_ID). The final SELECT statement retrieves all fields from the feedback_analysis
+    CTE, making this data available for business analysis of customer satisfaction,
+    answer quality assessment, and product experience insights.
+attributes:
+- id: attr_feedback_identifiers
+  name: Feedback identifiers
+  definition: Unique identification fields for feedback records including the internal
+    database ID (_ID) and the business feedback identifier (FEEDBACK_ID). These identifiers
+    enable tracking individual feedback instances, linking feedback across systems,
+    and maintaining referential integrity for feedback analysis and reporting.
+  sql: SELECT _ID, FEEDBACK_ID FROM feedback_analysis
+- id: attr_inquiry_association
+  name: Inquiry association
+  definition: The inquiry identifier (INQUIRY_ID) that links feedback to the specific
+    user question or inquiry that was answered. This field establishes the relationship
+    between user questions and their satisfaction ratings, enabling analysis of which
+    types of inquiries generate positive or negative feedback and supporting answer
+    quality improvement initiatives.
+  sql: SELECT INQUIRY_ID FROM feedback_analysis
+- id: attr_feedback_content
+  name: Feedback content
+  definition: The qualitative feedback text provided by users in the REVIEW field.
+    This free-form text contains detailed user comments, suggestions, complaints,
+    or praise about the inquiry response quality. This textual data supports sentiment
+    analysis, theme identification, and provides rich context beyond simple thumbs
+    up/down ratings for understanding user satisfaction drivers.
+  sql: SELECT REVIEW FROM feedback_analysis
+- id: attr_feedback_categorization_tags
+  name: Feedback categorization tags
+  definition: The SELECTED_TAGS field contains user-selected or system-assigned category
+    tags that classify the feedback into predefined themes or issue types. These tags
+    enable structured analysis of feedback patterns, identification of common pain
+    points or satisfaction drivers, and support filtering and grouping of feedback
+    by topic for targeted improvement initiatives.
+  sql: SELECT SELECTED_TAGS FROM feedback_analysis
+- id: attr_feedback_timestamps
+  name: Feedback timestamps
+  definition: Temporal tracking fields including CREATED_AT (when feedback was initially
+    submitted) and UPDATED_AT (when feedback was last modified). These timestamp fields
+    enable time-series analysis of feedback patterns, tracking of response time between
+    inquiry and feedback, identification of peak feedback periods, and monitoring
+    of feedback modification behavior.
+  sql: SELECT CREATED_AT, UPDATED_AT FROM feedback_analysis
+- id: attr_user_attribution
+  name: User attribution
+  definition: User identification fields including USER_ID (unique user identifier)
+    and USER_EMAIL (user email address) that attribute feedback to specific users.
+    These fields enable user-level feedback analysis, identification of power users
+    or frequent feedback providers, personalization of follow-up actions, and correlation
+    of feedback patterns with user characteristics or behavior.
+  sql: SELECT USER_ID, USER_EMAIL FROM feedback_analysis
+- id: attr_account_association
+  name: Account association
+  definition: The ACCOUNT_ID field links feedback to the organizational account or
+    company that the user belongs to. This field enables account-level feedback aggregation,
+    identification of accounts with satisfaction issues, enterprise customer experience
+    analysis, and support for account-based feedback management and improvement strategies.
+  sql: SELECT ACCOUNT_ID FROM feedback_analysis
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.FEEDBACKS
+  columns:
+  - DOGFOODING.PRODUCTION.FEEDBACKS._ID
+  - DOGFOODING.PRODUCTION.FEEDBACKS.FEEDBACK_ID
+  - DOGFOODING.PRODUCTION.FEEDBACKS.INQUIRY_ID
+  - DOGFOODING.PRODUCTION.FEEDBACKS.REVIEW
+  - DOGFOODING.PRODUCTION.FEEDBACKS.FEEDBACK_TYPE
+  - DOGFOODING.PRODUCTION.FEEDBACKS.SELECTED_TAGS
+  - DOGFOODING.PRODUCTION.FEEDBACKS.CREATED_AT
+  - DOGFOODING.PRODUCTION.FEEDBACKS.UPDATED_AT
+  - DOGFOODING.PRODUCTION.FEEDBACKS.USER_ID
+  - DOGFOODING.PRODUCTION.FEEDBACKS.USER_EMAIL
+  - DOGFOODING.PRODUCTION.FEEDBACKS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.FEEDBACKS.CUSTOMER_NAME
+  relationship_columns:
+  - feedback_analysis._ID
+  - feedback_analysis.FEEDBACK_ID
+  - feedback_analysis.INQUIRY_ID
+  - feedback_analysis.REVIEW
+  - feedback_analysis.FEEDBACK_TYPE
+  - feedback_analysis.SELECTED_TAGS
+  - feedback_analysis.CREATED_AT
+  - feedback_analysis.UPDATED_AT
+  - feedback_analysis.USER_ID
+  - feedback_analysis.USER_EMAIL
+  - feedback_analysis.ACCOUNT_ID
+  - feedback_analysis.CUSTOMER_NAME
+classification:
+  example_questions:
+  - What are the feedback identifiers available for each feedback record?
+  - Which inquiry is each feedback submission associated with?
+  - What review text did users provide in their feedback?
+  - What categorization tags were selected for each feedback entry?
+  - When was each feedback created and last updated?
+  - Which user submitted each feedback and what is their email address?
+  - What account is associated with each feedback submission?
+  - What is the feedback type for each submission?
+  - What customer name is linked to each feedback record?
+  - How can I retrieve all feedback content including review text and feedback type?
+  - What user attribution information is available for feedback submissions?
+  - Which accounts have submitted feedback based on account ID?
+  - What temporal tracking information exists for feedback entries?
+  - How are feedback submissions linked to specific inquiries they evaluate?
+  - What are all the core feedback data fields available in the feedback analysis?
+semantic_dimension_ids:
+- sem_dim_ffiOXYNF
+- sem_dim_duHSLJqF

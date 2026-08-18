@@ -1,0 +1,194 @@
+id: tx_pQizwBEC
+kind: concept
+name: Sessions
+definition: 'A session captures the complete flow of a user''s analytical investigation.
+  It groups together a series of connected questions that build upon each other. Each
+  session tracks how users navigate through their data from initial query to final
+  insight. The full context of their exploration is preserved throughout the entire
+  workflow. Sessions represent the natural progression of discovery as users refine
+  and expand their analysis. Think of it as following one person''s analytical journey
+  from beginning to end. Sessions are created through two pathways: Jedify''s conversational
+  analytics interface powered by Semantic Fusion™, where users explore data using
+  natural language queries, or through autonomous AI agents via the MCP (Model Context
+  Protocol) server, which streams semantic layer context to enable agent-driven analytics.
+  Use Sessions to analyze user engagement patterns, track analytical workflows, or
+  understand how users navigate through data exploration. Sessions capture both human-initiated
+  and agent-initiated analytical activity.'
+base_query:
+  sql: "WITH session_records AS\n  (SELECT SESSION_ID,\n          USER_ID,\n     \
+    \     USER_EMAIL,\n          ACCOUNT_ID,\n          CUSTOMER_NAME,\n         \
+    \ LABEL,\n          CREATED_AT,\n          UPDATED_AT,\n          LAST_INTERACTION_TIME,\n\
+    \          IS_TEST_USER,\n          INQUIRIES,\n          PROCESSING_INQUIRIES_COUNT,\n\
+    \          CLONED_FROM,\n          SHARE_INFO,\n          SHOW_IN_HISTORY,\n \
+    \         READ,\n          ENV,\n          CREATED_BY_MCP,\n          CREATED_BY_SCHEDULER,\n\
+    \          DASHBOARD_ELEMENT_ID,\n          PACKAGE_RUN_ID\n   FROM DOGFOODING.PRODUCTION.SESSIONS)\n\
+    SELECT *\nFROM session_records"
+  explanation: 'This base query defines the Sessions entity by retrieving all session
+    records from the DOGFOODING.PRODUCTION.SESSIONS table, capturing the complete
+    analytical journey of users as they explore and investigate data. Each record
+    represents a distinct session - a cohesive unit of analytical work where a user
+    asks a series of connected questions that build upon each other. The query aligns
+    perfectly with the entity definition by preserving the full context of user exploration,
+    from the initial query through to final insights, tracking how users navigate
+    and refine their analysis over time.
+
+
+    The query pulls comprehensive session metadata that enables multi-dimensional
+    analysis. Core identification fields include SESSION_ID (unique session identifier),
+    USER_ID and USER_EMAIL (user attribution), and ACCOUNT_ID (organizational context).
+    Behavioral metrics like INQUIRIES and PROCESSING_INQUIRIES_COUNT quantify the
+    depth of analytical exploration within each session. Additional context fields
+    reveal session origins and characteristics: CLONED_FROM indicates sessions derived
+    from existing work, CREATED_BY_MCP identifies sessions created through Jedify''s
+    MCP (Model Context Protocol) server which streams semantic layer context to AI
+    agents (these originate from autonomous agents rather than direct user interaction),
+    CREATED_BY_SCHEDULER shows scheduler-initiated sessions, while DASHBOARD_ELEMENT_ID
+    and PACKAGE_RUN_ID link sessions to broader analytical workflows.
+
+
+    The query applies no filtering constraints, providing an unrestricted view of
+    all sessions across all time periods, users, and accounts. This comprehensive
+    approach makes it an ideal foundation for building targeted attributes and dimensions.
+    The IS_TEST_USER flag enables production vs. test environment segmentation, while
+    READ supports engagement analysis. The ENV field allows for environment-based
+    filtering (production, staging, development). This base query serves as the cornerstone
+    for session-level analytics, enabling analysis of user behavior patterns, session
+    characteristics, engagement metrics, and the overall analytical workflow within
+    the platform.'
+attributes:
+- id: attr_session_id
+  name: Session ID
+  definition: Unique identifier for each user session in the analytics system
+  sql: SELECT SESSION_ID FROM session_records
+- id: attr_user_information
+  name: User information
+  definition: User identification details including user ID and email address
+  sql: SELECT USER_ID, USER_EMAIL FROM session_records
+- id: attr_session_label
+  name: Session label
+  definition: User-generated or system-generated label describing the analytical question
+    or purpose of the session
+  sql: SELECT LABEL FROM session_records
+- id: attr_inquiries
+  name: Inquiries
+  definition: Array of inquiry IDs representing all inquiries made during the session
+  sql: SELECT INQUIRIES FROM session_records
+- id: attr_processing_inquiries_count
+  name: Processing inquiries count
+  definition: Number of inquiries currently being processed in the session
+  sql: SELECT PROCESSING_INQUIRIES_COUNT FROM session_records
+- id: attr_session_lineage
+  name: Session lineage
+  definition: Identifier of the session from which this session was cloned, if applicable
+  sql: SELECT CLONED_FROM FROM session_records
+- id: attr_environment
+  name: Environment
+  definition: Segment sessions by deployment environment (production, staging, etc.)
+    to separate analytics contexts
+  sql: SELECT ENV FROM session_records
+- id: attr_is_test_user
+  name: Is test user
+  definition: Filter sessions to distinguish between test user activity and real user
+    activity
+  sql: SELECT IS_TEST_USER FROM session_records
+- id: attr_created_by_mcp
+  name: Created by MCP
+  definition: Indicates whether the session was created through Jedify's MCP (Model
+    Context Protocol) server, which streams semantic layer context to AI agents. MCP-created
+    sessions originate from autonomous agents rather than direct user interaction
+    in the conversational analytics interface.
+  sql: SELECT CREATED_BY_MCP FROM session_records
+- id: attr_created_by_scheduler
+  name: Created by scheduler
+  definition: Identify sessions created by scheduler to analyze scheduled vs ad-hoc
+    session patterns
+  sql: SELECT CREATED_BY_SCHEDULER FROM session_records
+- id: attr_show_in_history
+  name: Show in history
+  definition: Filter sessions based on their visibility in user history
+  sql: SELECT SHOW_IN_HISTORY FROM session_records
+- id: attr_read_status
+  name: Read status
+  definition: Segment sessions by whether they have been marked as read to track engagement
+  sql: SELECT READ FROM session_records
+- id: attr_session_creation_date
+  name: Session creation date
+  definition: Group sessions by creation date to analyze temporal patterns and trends
+  sql: SELECT CREATED_AT FROM session_records WHERE CREATED_AT BETWEEN {START_DATE}
+    AND {END_DATE}
+- id: attr_dashboard_element_id
+  name: Dashboard element ID
+  definition: Segment sessions by associated dashboard element to analyze dashboard
+    component usage
+  sql: SELECT DASHBOARD_ELEMENT_ID FROM session_records
+- id: attr_package_run_id
+  name: Package run ID
+  definition: Group sessions by package run to analyze sessions associated with specific
+    process executions
+  sql: SELECT PACKAGE_RUN_ID FROM session_records
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.SESSIONS
+  columns:
+  - DOGFOODING.PRODUCTION.SESSIONS.SESSION_ID
+  - DOGFOODING.PRODUCTION.SESSIONS.USER_ID
+  - DOGFOODING.PRODUCTION.SESSIONS.USER_EMAIL
+  - DOGFOODING.PRODUCTION.SESSIONS.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.SESSIONS.CUSTOMER_NAME
+  - DOGFOODING.PRODUCTION.SESSIONS.LABEL
+  - DOGFOODING.PRODUCTION.SESSIONS.CREATED_AT
+  - DOGFOODING.PRODUCTION.SESSIONS.UPDATED_AT
+  - DOGFOODING.PRODUCTION.SESSIONS.LAST_INTERACTION_TIME
+  - DOGFOODING.PRODUCTION.SESSIONS.IS_TEST_USER
+  - DOGFOODING.PRODUCTION.SESSIONS.INQUIRIES
+  - DOGFOODING.PRODUCTION.SESSIONS.PROCESSING_INQUIRIES_COUNT
+  - DOGFOODING.PRODUCTION.SESSIONS.CLONED_FROM
+  - DOGFOODING.PRODUCTION.SESSIONS.SHARE_INFO
+  - DOGFOODING.PRODUCTION.SESSIONS.SHOW_IN_HISTORY
+  - DOGFOODING.PRODUCTION.SESSIONS.READ
+  - DOGFOODING.PRODUCTION.SESSIONS.ENV
+  - DOGFOODING.PRODUCTION.SESSIONS.CREATED_BY_MCP
+  - DOGFOODING.PRODUCTION.SESSIONS.CREATED_BY_SCHEDULER
+  - DOGFOODING.PRODUCTION.SESSIONS.DASHBOARD_ELEMENT_ID
+  - DOGFOODING.PRODUCTION.SESSIONS.PACKAGE_RUN_ID
+  relationship_columns:
+  - session_records.SESSION_ID
+  - session_records.USER_ID
+  - session_records.USER_EMAIL
+  - session_records.ACCOUNT_ID
+  - session_records.CUSTOMER_NAME
+  - session_records.LABEL
+  - session_records.CREATED_AT
+  - session_records.UPDATED_AT
+  - session_records.LAST_INTERACTION_TIME
+  - session_records.IS_TEST_USER
+  - session_records.INQUIRIES
+  - session_records.PROCESSING_INQUIRIES_COUNT
+  - session_records.CLONED_FROM
+  - session_records.SHARE_INFO
+  - session_records.SHOW_IN_HISTORY
+  - session_records.READ
+  - session_records.ENV
+  - session_records.CREATED_BY_MCP
+  - session_records.CREATED_BY_SCHEDULER
+  - session_records.DASHBOARD_ELEMENT_ID
+  - session_records.PACKAGE_RUN_ID
+classification:
+  example_questions:
+  - How many sessions were created last month?
+  - Which users have created the most sessions?
+  - What percentage of sessions are created by test users versus real users?
+  - Show me all sessions created through the MCP server
+  - How many sessions were created by the scheduler in the production environment?
+  - Which sessions have been cloned from other sessions?
+  - What are the session labels for all unread sessions?
+  - How many sessions are associated with each dashboard element?
+  - Show me all sessions that are hidden from user history
+  - Which accounts have the most sessions?
+  - What is the distribution of sessions across different environments?
+  - How many sessions have processing inquiries currently active?
+  - Which sessions were created by autonomous AI agents via MCP?
+  - Show me all sessions linked to a specific package run
+  - What are the email addresses of users who created sessions in the last week?
+semantic_dimension_ids:
+- sem_dim_JVEKIXUT

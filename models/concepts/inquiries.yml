@@ -1,0 +1,564 @@
+id: tx_jFkgiKRg
+kind: concept
+name: Inquiries
+definition: Comprehensive tracking of user analytics inquiry sessions, capturing the
+  full lifecycle of natural language questions asked through the platform including
+  user identity, session context, inquiry metadata, processing status, AI model interactions,
+  and performance metrics. Represents the core interaction unit where users query
+  their data through natural language. Detailed semantic and contextual information
+  about user questions and their analytical intent, including the original natural
+  language questions, interpreted queries, SQL generation details, semantic reasoning,
+  entity classifications, data definitions, and AI thinking processes. Captures the
+  full semantic understanding and processing pipeline for each user inquiry. Only
+  includes inquiries with valid user email addresses (non-null and non-empty) and
+  excludes cloned inquiries (CLONED_FROM = '') to focus on original user-initiated
+  questions.
+base_query:
+  sql: "WITH analytics_inquiry_sessions AS\n  (SELECT _ID,\n          CREATED_AT,\n\
+    \          UPDATED_AT,\n          ACCOUNT_ID,\n          CUSTOMER_NAME,\n    \
+    \      SESSION_ID,\n          INQUIRY_ID,\n          INQUIRY_TYPE,\n         \
+    \ PARENT_INQUIRY_ID,\n          CLONED_FROM,\n          CREATED_BY_SCHEDULER,\n\
+    \          CREATED_BY_MCP,\n          CREATED_BY_REGRESSION_TEST,\n          CREATED_BY_SLACK,\n\
+    \          IS_TEST_USER,\n          IS_LONG_RUNNING,\n          ELIGIBLE_FOR_TEST_SET,\n\
+    \          USER_ID,\n          USER_EMAIL,\n          ENV,\n          GIT_COMMIT_HASH,\n\
+    \          SEMANTIC_STATEMENTS_VERSION_ID,\n          DATA_AT,\n          STREAMING_AT,\n\
+    \          FINISHED_AT,\n          CONTEXT_CLS,\n          CONTEXT_ANSWER_TYPE,\n\
+    \          CONTEXT_SELECTED_VIEW,\n          CONTEXT_IS_CACHED,\n          CONTEXT_ENHANCE_QUESTION,\n\
+    \          CONTEXT_COMPILER_CHOSEN_MODEL,\n          CONTEXT_COMPILER_DETERMINATION,\n\
+    \          CONTEXT_COMPILER_ERROR_MESSAGE,\n          CONTEXT_QUERY_DATA_READABLE_TITLE,\n\
+    \          CONTEXT_QUERY_DATA_SEMANTIC_FORMAT,\n          CONTEXT_QUESTION_TYPE,\n\
+    \          CONTEXT_QUESTION_COVERAGE,\n          CONTEXT_TIME_FRAME_START,\n \
+    \         CONTEXT_TIME_FRAME_END,\n          CONTEXT_TIME_FRAME_IS_AGNOSTIC,\n\
+    \          CONTEXT_TIME_FRAME_IS_DEFAULT,\n          STATUS_CLS,\n          STATUS_ANSWER,\n\
+    \          STATUS_CHART,\n          STATUS_GENERAL,\n          PIN_DATA_CAN_BE_PINNED,\n\
+    \          PIN_DATA_IS_PINNED,\n          PIN_DATA_TIME_FRAME_AVAILABLE,\n   \
+    \       STATS_DATA_AVAILABILITY_DURATION_SECS,\n          STATS_DATA_COLLECTION_DURATION_SECS,\n\
+    \          STATS_DATA_RETRIEVAL_DURATION_SECS,\n          DASHBOARD_ELEMENT_ID,\n\
+    \          CONTEXT_QUESTION,\n          CONTEXT_USER_INPUT,\n          CONTEXT_SQL_QUERY,\n\
+    \          CONTEXT_EXPLANATION,\n          CONTEXT_ANSWER,\n          CONTEXT_TIMEFRAME_REASONING,\n\
+    \          CONTEXT_SEMANTIC_REASONING,\n          CONTEXT_ENTITIES_USED,\n   \
+    \       CONTEXT_REFERENCE_OVERVIEW,\n          CONTEXT_REFERENCE_DATA_DEFINITION_DESCRIPTION,\n\
+    \          CONTEXT_REFERENCE_DATA_DEFINITION_TYPE,\n          CONTEXT_REFERENCE_CONCEPTS,\n\
+    \          CONTEXT_DATA_LENGTH,\n          CONTEXT_DIMENSIONS,\n          CONTEXT_COMPANY_INFO,\n\
+    \          CONTEXT_THINKING_MESSAGES,\n          CONTEXT_TABLES_INFO,\n      \
+    \    CONTEXT_CHART_DATA,\n          CONTEXT_CLASSIFIER_DATA,\n          CONTEXT_SQL_GEN_INFO,\n\
+    \          CONTEXT_GROUNDING_DATA,\n          CONTEXT_QUERY_RESULT_DATA,\n   \
+    \       CREDITS\n   FROM DOGFOODING.PRODUCTION.INQUIRIES\n   WHERE USER_EMAIL\
+    \ IS NOT NULL\n     AND USER_EMAIL <> ''\n     AND CLONED_FROM = '')\nSELECT *\n\
+    FROM analytics_inquiry_sessions"
+  explanation: This base query creates a comprehensive view of all inquiry interactions
+    in the analytics platform. The 'analytics_inquiry_sessions' CTE selects all fields
+    from the DOGFOODING.PRODUCTION.INQUIRIES table, filtering for inquiries with valid
+    user emails (USER_EMAIL IS NOT NULL and not empty) and excluding cloned inquiries
+    (CLONED_FROM = ''). It captures the complete lifecycle of customer questions including
+    metadata (IDs, timestamps, user info, account details), context (question details,
+    SQL queries, AI reasoning), execution status, performance statistics, and result
+    data, including CONTEXT_COMPILER_ERROR_MESSAGE as part of the AI model configuration
+    fields tracking compilation errors encountered during SQL generation. This materialized
+    view provides a complete audit trail of every original natural language question
+    asked, the AI-generated SQL and answers, processing details, and success/failure
+    outcomes, serving as the foundation for understanding customer interactions with
+    the data query platform.
+attributes:
+- id: attr_inquiry_identification
+  name: Inquiry identification
+  definition: Core identifiers for tracking individual inquiries across the platform.
+    Includes the unique inquiry ID (_ID, INQUIRY_ID), session context (SESSION_ID),
+    account association (ACCOUNT_ID), and cloning information (CLONED_FROM). These
+    fields enable precise tracking of inquiry lineage, session grouping, and account-level
+    analysis of question patterns.
+  sql: SELECT _ID, INQUIRY_ID, SESSION_ID, ACCOUNT_ID, CLONED_FROM FROM analytics_inquiry_sessions
+- id: attr_inquiry_lifecycle_timestamps
+  name: Inquiry lifecycle timestamps
+  definition: Temporal markers tracking the complete journey of an inquiry from creation
+    to completion. Includes creation timestamp (CREATED_AT), last modification (UPDATED_AT),
+    data snapshot time (DATA_AT), streaming start (STREAMING_AT), and completion time
+    (FINISHED_AT). These timestamps enable analysis of inquiry duration, processing
+    patterns, and temporal trends in customer question behavior.
+  sql: SELECT CREATED_AT, UPDATED_AT, DATA_AT, STREAMING_AT, FINISHED_AT FROM analytics_inquiry_sessions
+- id: attr_user_attribution
+  name: User attribution
+  definition: Information identifying who created the inquiry and their characteristics.
+    Includes user identifier (USER_ID), email address (USER_EMAIL), and test user
+    classification (IS_TEST_USER). This data supports user behavior analysis, customer
+    segmentation, and filtering of test versus production inquiries.
+  sql: SELECT USER_ID, USER_EMAIL, IS_TEST_USER FROM analytics_inquiry_sessions
+- id: attr_inquiry_origin_classification
+  name: Inquiry origin classification
+  definition: Identifies the platform/channel through which the inquiry was submitted,
+    this is the inquiry source. Values include Slack, MCP, Scheduler or Test Set or
+    UI.
+  sql: "SELECT CASE\n           WHEN CREATED_BY_SCHEDULER = TRUE THEN 'SCHEDULER'\n\
+    \           WHEN CREATED_BY_MCP = TRUE THEN 'MCP'\n           WHEN CREATED_BY_REGRESSION_TEST\
+    \ = TRUE THEN 'REGRESSION_TEST'\n           WHEN CREATED_BY_SLACK = TRUE THEN\
+    \ 'SLACK'\n           ELSE 'UI'\n       END AS INQUIRY_SOURCE\nFROM analytics_inquiry_sessions"
+- id: attr_technical_environment_context
+  name: Technical environment context
+  definition: Technical metadata about the platform environment and version when the
+    inquiry was processed. Includes environment identifier (ENV), code version (GIT_COMMIT_HASH),
+    and semantic model version (SEMANTIC_STATEMENTS_VERSION_ID). This information
+    supports debugging, version comparison, and understanding how platform changes
+    impact inquiry processing.
+  sql: SELECT ENV, GIT_COMMIT_HASH, SEMANTIC_STATEMENTS_VERSION_ID FROM analytics_inquiry_sessions
+- id: attr_inquiry_characteristics
+  name: Inquiry characteristics
+  definition: Descriptive flags indicating special properties of the inquiry. Includes
+    long-running query flag (IS_LONG_RUNNING) and test set eligibility (ELIGIBLE_FOR_TEST_SET).
+    These attributes help identify inquiries with special processing requirements
+    or those suitable for quality assurance testing.
+  sql: SELECT IS_LONG_RUNNING, ELIGIBLE_FOR_TEST_SET FROM analytics_inquiry_sessions
+- id: attr_question_content
+  name: Question content
+  definition: The actual natural language questions and inputs from users of each
+    inquiry. Includes the processed interpreted question (CONTEXT_QUESTION) and original
+    user input prompt (CONTEXT_USER_INPUT). These text fields contain the customer's
+    actual words and the system's interpretation, essential for understanding user
+    intent and question patterns. When asked about providing the inquiry details,
+    include both the user input and the interpreted question.
+  sql: SELECT CONTEXT_QUESTION, CONTEXT_USER_INPUT FROM analytics_inquiry_sessions
+- id: attr_ai_generated_sql_query
+  name: Ai-generated SQL query
+  definition: The SQL query automatically generated by the AI system to answer the
+    user's question. Contains the complete SQL statement (CONTEXT_SQL_QUERY) that
+    was executed against the data warehouse. This field is critical for understanding
+    how natural language was translated into database queries and for debugging query
+    issues.
+  sql: SELECT CONTEXT_SQL_QUERY FROM analytics_inquiry_sessions
+- id: attr_ai_response_content
+  name: AI response content
+  definition: The natural language answer and explanation provided by the AI system.
+    Includes the answer text (CONTEXT_ANSWER) and detailed explanation (CONTEXT_EXPLANATION).
+    These fields contain the AI's interpretation and communication of query results
+    back to the user in understandable language.
+  sql: SELECT CONTEXT_ANSWER, CONTEXT_EXPLANATION FROM analytics_inquiry_sessions
+- id: attr_ai_reasoning_details
+  name: AI reasoning details
+  definition: Detailed explanations of how the AI system interpreted and processed
+    the question. Includes timeframe reasoning (CONTEXT_TIMEFRAME_REASONING), semantic
+    reasoning (CONTEXT_SEMANTIC_REASONING), and thinking messages (CONTEXT_THINKING_MESSAGES).
+    These fields provide transparency into the AI's decision-making process for question
+    interpretation and query construction.
+  sql: SELECT CONTEXT_TIMEFRAME_REASONING, CONTEXT_SEMANTIC_REASONING, CONTEXT_THINKING_MESSAGES
+    FROM analytics_inquiry_sessions
+- id: attr_question_classification
+  name: Question classification
+  definition: System-assigned categories describing the nature and scope of the question.
+    Includes question type (CONTEXT_QUESTION_TYPE), coverage level (CONTEXT_QUESTION_COVERAGE),
+    and context class (CONTEXT_CLS). These classifications help understand the complexity
+    and breadth of customer questions.
+  sql: SELECT CONTEXT_CLS, CONTEXT_QUESTION_TYPE, CONTEXT_QUESTION_COVERAGE FROM analytics_inquiry_sessions
+- id: attr_time_frame_analysis
+  name: Time frame analysis
+  definition: Temporal scope and boundaries identified for the inquiry. Includes start
+    date (CONTEXT_TIME_FRAME_START), end date (CONTEXT_TIME_FRAME_END), time-agnostic
+    flag (CONTEXT_TIME_FRAME_IS_AGNOSTIC), and default timeframe flag (CONTEXT_TIME_FRAME_IS_DEFAULT).
+    These fields define what time period the question addresses and whether temporal
+    filtering was applied.
+  sql: SELECT CONTEXT_TIME_FRAME_START, CONTEXT_TIME_FRAME_END, CONTEXT_TIME_FRAME_IS_AGNOSTIC,
+    CONTEXT_TIME_FRAME_IS_DEFAULT FROM analytics_inquiry_sessions
+- id: attr_ai_model_configuration
+  name: AI model configuration
+  definition: Information about the AI models and processing choices used for the
+    inquiry. Includes the chosen model (CONTEXT_COMPILER_CHOSEN_MODEL), compiler determination
+    logic (CONTEXT_COMPILER_DETERMINATION), compiler error messages (CONTEXT_COMPILER_ERROR_MESSAGE),
+    question enhancement flag (CONTEXT_ENHANCE_QUESTION), and semantic format (CONTEXT_QUERY_DATA_SEMANTIC_FORMAT).
+    These fields describe which AI capabilities were applied to process the question
+    and any errors encountered during compilation.
+  sql: SELECT CONTEXT_ENHANCE_QUESTION, CONTEXT_COMPILER_CHOSEN_MODEL, CONTEXT_COMPILER_DETERMINATION,
+    CONTEXT_COMPILER_ERROR_MESSAGE, CONTEXT_QUERY_DATA_SEMANTIC_FORMAT FROM analytics_inquiry_sessions
+- id: attr_caching_status
+  name: Caching status
+  definition: Indicator of whether the inquiry result was served from cache rather
+    than executing a new query. The cached flag (CONTEXT_IS_CACHED) shows if this
+    was a repeated question with stored results, impacting performance and freshness
+    of data.
+  sql: SELECT CONTEXT_IS_CACHED FROM analytics_inquiry_sessions
+- id: attr_semantic_model_references
+  name: Semantic model references
+  definition: Information about the data model entities and concepts used to answer
+    the question. Includes entities used (CONTEXT_ENTITIES_USED), reference overview
+    (CONTEXT_REFERENCE_OVERVIEW), data definition description (CONTEXT_REFERENCE_DATA_DEFINITION_DESCRIPTION),
+    definition type (CONTEXT_REFERENCE_DATA_DEFINITION_TYPE), and referenced concepts
+    (CONTEXT_REFERENCE_CONCEPTS). These fields map the question to specific parts
+    of the semantic data model.
+  sql: SELECT CONTEXT_ENTITIES_USED, CONTEXT_REFERENCE_OVERVIEW, CONTEXT_REFERENCE_DATA_DEFINITION_DESCRIPTION,
+    CONTEXT_REFERENCE_DATA_DEFINITION_TYPE, CONTEXT_REFERENCE_CONCEPTS FROM analytics_inquiry_sessions
+- id: attr_data_structure_information
+  name: Data structure information
+  definition: Metadata describing the shape and organization of the query results.
+    Includes data length (CONTEXT_DATA_LENGTH) and dimensions (CONTEXT_DIMENSIONS).
+    These fields describe the size and dimensionality of the result set returned to
+    the user.
+  sql: SELECT CONTEXT_DATA_LENGTH, CONTEXT_DIMENSIONS FROM analytics_inquiry_sessions
+- id: attr_execution_status_indicators
+  name: Execution status indicators
+  definition: Flags indicating the success or failure state of different inquiry processing
+    stages. Includes status class (STATUS_CLS), answer status (STATUS_ANSWER), chart
+    generation status (STATUS_CHART), and general status (STATUS_GENERAL). These fields
+    track whether the inquiry completed successfully or encountered errors at various
+    stages.
+  sql: SELECT STATUS_CLS, STATUS_ANSWER, STATUS_CHART, STATUS_GENERAL FROM analytics_inquiry_sessions
+- id: attr_pin_capability_flags
+  name: Pin capability flags
+  definition: Indicators of whether the inquiry can be pinned for future reference
+    and monitoring. Includes can-be-pinned flag (PIN_DATA_CAN_BE_PINNED), is-pinned
+    status (PIN_DATA_IS_PINNED), and timeframe availability (PIN_DATA_TIME_FRAME_AVAILABLE).
+    These fields support the pinning feature that allows users to save and track important
+    inquiries over time.
+  sql: SELECT PIN_DATA_CAN_BE_PINNED, PIN_DATA_IS_PINNED, PIN_DATA_TIME_FRAME_AVAILABLE
+    FROM analytics_inquiry_sessions
+- id: attr_performance_timing_statistics
+  name: Performance timing statistics
+  definition: Detailed timing measurements for different stages of inquiry processing.
+    Includes data availability duration (STATS_DATA_AVAILABILITY_DURATION_SECS), data
+    collection duration (STATS_DATA_COLLECTION_DURATION_SECS), and data retrieval
+    duration (STATS_DATA_RETRIEVAL_DURATION_SECS). These metrics track how long each
+    processing phase took, enabling performance analysis and optimization.
+  sql: SELECT STATS_DATA_AVAILABILITY_DURATION_SECS, STATS_DATA_COLLECTION_DURATION_SECS,
+    STATS_DATA_RETRIEVAL_DURATION_SECS FROM analytics_inquiry_sessions
+- id: attr_company_context_information
+  name: Company context information
+  definition: Business context and metadata about the company or account associated
+    with the inquiry. Contains structured company information (CONTEXT_COMPANY_INFO)
+    that may include industry, size, or other relevant business attributes used to
+    contextualize the question.
+  sql: SELECT CONTEXT_COMPANY_INFO FROM analytics_inquiry_sessions
+- id: attr_database_schema_references
+  name: Database schema references
+  definition: Information about the underlying database tables and schema elements
+    accessed to answer the question. Contains tables information (CONTEXT_TABLES_INFO)
+    describing which physical database objects were queried, supporting technical
+    analysis and data lineage tracking.
+  sql: SELECT CONTEXT_TABLES_INFO FROM analytics_inquiry_sessions
+- id: attr_visualization_data
+  name: Visualization data
+  definition: Structured data prepared for chart and graph generation. Contains chart
+    data (CONTEXT_CHART_DATA) with the formatted information needed to render visual
+    representations of the query results, including series, axes, and formatting specifications.
+  sql: SELECT CONTEXT_CHART_DATA FROM analytics_inquiry_sessions
+- id: attr_classification_metadata
+  name: Classification metadata
+  definition: Machine learning classification data and predictions applied to the
+    inquiry. Contains classifier data (CONTEXT_CLASSIFIER_DATA) with model outputs,
+    confidence scores, and categorization results used to route and process the question
+    appropriately.
+  sql: SELECT CONTEXT_CLASSIFIER_DATA FROM analytics_inquiry_sessions
+- id: attr_sql_generation_details
+  name: SQL generation details
+  definition: Technical information about how the SQL query was constructed by the
+    AI system. Contains SQL generation info (CONTEXT_SQL_GEN_INFO) with details about
+    the query building process, template usage, and transformation steps applied to
+    convert natural language to SQL.
+  sql: SELECT CONTEXT_SQL_GEN_INFO FROM analytics_inquiry_sessions
+- id: attr_grounding_context
+  name: Grounding context
+  definition: Contextual information and knowledge base content used to ground the
+    AI's understanding and response. Contains grounding data (CONTEXT_GROUNDING_DATA)
+    with relevant facts, definitions, and context retrieved to inform the answer generation
+    process.
+  sql: SELECT CONTEXT_GROUNDING_DATA FROM analytics_inquiry_sessions
+- id: attr_query_result_dataset
+  name: Query result dataset
+  definition: The actual data returned by executing the SQL query against the database.
+    Contains query result data (CONTEXT_QUERY_RESULT_DATA) with the complete result
+    set that forms the basis for the AI's answer and any visualizations. This is the
+    raw output from the data warehouse query execution.
+  sql: SELECT CONTEXT_QUERY_RESULT_DATA FROM analytics_inquiry_sessions
+- id: attr_inquiry_credits
+  name: Inquiry credits
+  definition: The number of credits assigned to each inquiry, reflecting the resource
+    consumption or financial value associated with processing the inquiry. This metric
+    helps track the cost or scoring of individual inquiries in the analytics platform.
+  sql: SELECT CREDITS FROM analytics_inquiry_sessions
+- id: attr_parent_inquiry_reference
+  name: Parent inquiry reference
+  definition: Identifier linking an inquiry to its parent inquiry, enabling tracking
+    of follow-up questions, inquiry chains, and conversational threads. When present,
+    indicates this inquiry is a continuation or refinement of a previous inquiry.
+    Essential for analyzing multi-turn conversations and understanding how users iterate
+    on their questions.
+  sql: SELECT PARENT_INQUIRY_ID FROM analytics_inquiry_sessions
+- id: attr_query_execution_time
+  name: Query execution time
+  definition: The average time in seconds between when an inquiry session was created
+    and when data became available, calculated only for completed sessions that have
+    successfully streamed and finished processing.
+  sql: "SELECT ROUND(AVG(DATEDIFF(SECOND, TO_TIMESTAMP(created_at), TO_TIMESTAMP(data_at))),\
+    \ 2) AS avg_query_execution_sec\nFROM analytics_inquiry_sessions\nWHERE data_at\
+    \ IS NOT NULL\n  AND streaming_at IS NOT NULL\n  AND finished_at IS NOT NULL"
+- id: attr_classification_sql_generation_time
+  name: Classification SQL generation time
+  definition: The number of seconds spent on entity classification, semantic reasoning,
+    and SQL generation — the thinking phase before any data collection begins. Derived
+    as STATS_DATA_AVAILABILITY_DURATION_SECS minus STATS_DATA_COLLECTION_DURATION_SECS.
+    This is the first and outermost sub-stage of Query Execution Time. The user is
+    in a loading state throughout. This metric includes both user-initiated agent
+    inquiries and research child inquiries (identified by a non-null PARENT_INQUIRY_ID),
+    as both populate the required STATS fields. Research parent inquiries (inquiry_type
+    = 'research') are excluded as they do not populate stage-level data. DATA_AT and
+    STATS_DATA_AVAILABILITY_DURATION_SECS are co-written by the same pipeline step
+    — approximately 10 to 19 percent of records have neither populated and are excluded
+    via the DATA_AT IS NOT NULL filter. This is one of five mutually exclusive inquiry
+    lifecycle stage attributes — Classification & SQL Generation Time, Data Collection
+    Overhead, SQL Execution Time, Answer Generation Time, and Streaming Time — that
+    together sum to Total Inquiry Time (CREATED_AT to FINISHED_AT). All five lifecycle
+    stage metrics are computed on fully-completed inquiries where DATA_AT is non-null,
+    though stages 4 and 5 additionally require STREAMING_AT and FINISHED_AT and are
+    therefore computed on user-initiated inquiries only.
+  sql: "SELECT ROUND(AVG(stats_data_availability_duration_secs - stats_data_collection_duration_secs),\
+    \ 2) AS avg_classification_sql_gen_sec\nFROM analytics_inquiry_sessions\nWHERE\
+    \ data_at IS NOT NULL\n  AND inquiry_type != 'research'"
+- id: attr_data_collection_overhead
+  name: Data collection overhead
+  definition: The number of seconds spent on data assembly, schema resolution, and
+    query preparation — the work that happens after SQL is generated but before the
+    warehouse query is fired. Derived as STATS_DATA_COLLECTION_DURATION_SECS minus
+    STATS_DATA_RETRIEVAL_DURATION_SECS. This is the second sub-stage of Query Execution
+    Time. This metric includes both user-initiated agent inquiries and research child
+    inquiries (identified by a non-null PARENT_INQUIRY_ID), as both populate the required
+    STATS fields. Research parent inquiries (inquiry_type = 'research') are excluded
+    as they do not populate stage-level data. DATA_AT and STATS_DATA_AVAILABILITY_DURATION_SECS
+    are co-written by the same pipeline step — approximately 10 to 19 percent of records
+    have neither populated and are excluded via the DATA_AT IS NOT NULL filter. This
+    is one of five mutually exclusive inquiry lifecycle stage attributes — Classification
+    & SQL Generation Time, Data Collection Overhead, SQL Execution Time, Answer Generation
+    Time, and Streaming Time — that together sum to Total Inquiry Time (CREATED_AT
+    to FINISHED_AT).
+  sql: "SELECT ROUND(AVG(stats_data_collection_duration_secs - stats_data_retrieval_duration_secs),\
+    \ 2) AS avg_data_collection_overhead_sec\nFROM analytics_inquiry_sessions\nWHERE\
+    \ data_at IS NOT NULL\n  AND inquiry_type != 'research'"
+- id: attr_sql_execution_time
+  name: SQL execution time
+  definition: The number of seconds the actual warehouse query took to run, as measured
+    by STATS_DATA_RETRIEVAL_DURATION_SECS. This is the innermost sub-stage of Query
+    Execution Time — pure database runtime with no AI processing. This metric includes
+    both user-initiated agent inquiries and research child inquiries (identified by
+    a non-null PARENT_INQUIRY_ID), as both populate the required STATS fields. Research
+    parent inquiries (inquiry_type = 'research') are excluded as they do not populate
+    stage-level data. DATA_AT and STATS_DATA_AVAILABILITY_DURATION_SECS are co-written
+    by the same pipeline step — approximately 10 to 19 percent of records have neither
+    populated and are excluded via the DATA_AT IS NOT NULL filter. This is one of
+    five mutually exclusive inquiry lifecycle stage attributes — Classification &
+    SQL Generation Time, Data Collection Overhead, SQL Execution Time, Answer Generation
+    Time, and Streaming Time — that together sum to Total Inquiry Time (CREATED_AT
+    to FINISHED_AT).
+  sql: "SELECT ROUND(AVG(stats_data_retrieval_duration_secs), 2) AS avg_sql_execution_sec\n\
+    FROM analytics_inquiry_sessions\nWHERE data_at IS NOT NULL\n  AND inquiry_type\
+    \ != 'research'"
+- id: attr_answer_generation_time
+  name: Answer generation time
+  definition: The number of seconds between when the data result was ready (DATA_AT)
+    and when the AI began streaming the answer to the user (STREAMING_AT). During
+    this phase the LLM is composing the natural language response and preparing chart
+    data. The user is still in a full loading state — no output is visible yet. This
+    metric is computed only on user-initiated agent inquiries where STREAMING_AT is
+    present (parent_inquiry_id is null or empty). Research child inquiries are excluded
+    from this stage because the research orchestrator collects data results internally
+    without composing or streaming a response to the user, meaning STREAMING_AT is
+    never populated for child inquiries. This is one of five mutually exclusive inquiry
+    lifecycle stage attributes — Classification & SQL Generation Time, Data Collection
+    Overhead, SQL Execution Time, Answer Generation Time, and Streaming Time — that
+    together sum to Total Inquiry Time (CREATED_AT to FINISHED_AT). All five lifecycle
+    stage metrics are computed on the population where the relevant timestamps are
+    non-null; stages 1, 2, and 3 have a larger population than stages 4 and 5 because
+    they include research child inquiries.
+  sql: "SELECT ROUND(AVG(DATEDIFF(SECOND, TO_TIMESTAMP(data_at), TO_TIMESTAMP(streaming_at))),\
+    \ 2) AS avg_answer_generation_sec\nFROM analytics_inquiry_sessions\nWHERE data_at\
+    \ IS NOT NULL\n  AND streaming_at IS NOT NULL\n  AND finished_at IS NOT NULL\n\
+    \  AND (parent_inquiry_id IS NULL OR parent_inquiry_id = '')\n  AND inquiry_type\
+    \ != 'research'"
+- id: attr_streaming_time
+  name: Streaming time
+  definition: The number of seconds between when the AI began streaming the answer
+    (STREAMING_AT) and when the inquiry fully completed (FINISHED_AT). During this
+    phase the user is actively receiving and reading the response on screen. This
+    is the only stage where the user has any visible output. This metric is computed
+    only on user-initiated agent inquiries where STREAMING_AT is present (parent_inquiry_id
+    is null or empty). Research child inquiries are excluded from this stage because
+    the research orchestrator does not stream responses to the user for individual
+    sub-queries, meaning STREAMING_AT is never populated for child inquiries. This
+    is one of five mutually exclusive inquiry lifecycle stage attributes — Classification
+    & SQL Generation Time, Data Collection Overhead, SQL Execution Time, Answer Generation
+    Time, and Streaming Time — that together sum to Total Inquiry Time (CREATED_AT
+    to FINISHED_AT). All five lifecycle stage metrics are computed on the population
+    where the relevant timestamps are non-null; stages 1, 2, and 3 have a larger population
+    than stages 4 and 5 because they include research child inquiries.
+  sql: "SELECT ROUND(AVG(DATEDIFF(SECOND, TO_TIMESTAMP(streaming_at), TO_TIMESTAMP(finished_at))),\
+    \ 2) AS avg_streaming_sec\nFROM analytics_inquiry_sessions\nWHERE streaming_at\
+    \ IS NOT NULL\n  AND finished_at IS NOT NULL\n  AND (parent_inquiry_id IS NULL\
+    \ OR parent_inquiry_id = '')\n  AND inquiry_type != 'research'"
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.INQUIRIES
+  columns:
+  - DOGFOODING.PRODUCTION.INQUIRIES._ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.CREATED_AT
+  - DOGFOODING.PRODUCTION.INQUIRIES.UPDATED_AT
+  - DOGFOODING.PRODUCTION.INQUIRIES.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.CUSTOMER_NAME
+  - DOGFOODING.PRODUCTION.INQUIRIES.SESSION_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.INQUIRY_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.INQUIRY_TYPE
+  - DOGFOODING.PRODUCTION.INQUIRIES.PARENT_INQUIRY_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.CLONED_FROM
+  - DOGFOODING.PRODUCTION.INQUIRIES.CREATED_BY_SCHEDULER
+  - DOGFOODING.PRODUCTION.INQUIRIES.CREATED_BY_MCP
+  - DOGFOODING.PRODUCTION.INQUIRIES.CREATED_BY_REGRESSION_TEST
+  - DOGFOODING.PRODUCTION.INQUIRIES.CREATED_BY_SLACK
+  - DOGFOODING.PRODUCTION.INQUIRIES.IS_TEST_USER
+  - DOGFOODING.PRODUCTION.INQUIRIES.IS_LONG_RUNNING
+  - DOGFOODING.PRODUCTION.INQUIRIES.ELIGIBLE_FOR_TEST_SET
+  - DOGFOODING.PRODUCTION.INQUIRIES.USER_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.USER_EMAIL
+  - DOGFOODING.PRODUCTION.INQUIRIES.ENV
+  - DOGFOODING.PRODUCTION.INQUIRIES.GIT_COMMIT_HASH
+  - DOGFOODING.PRODUCTION.INQUIRIES.SEMANTIC_STATEMENTS_VERSION_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.DATA_AT
+  - DOGFOODING.PRODUCTION.INQUIRIES.STREAMING_AT
+  - DOGFOODING.PRODUCTION.INQUIRIES.FINISHED_AT
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_CLS
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_ANSWER_TYPE
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_SELECTED_VIEW
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_IS_CACHED
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_ENHANCE_QUESTION
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_COMPILER_CHOSEN_MODEL
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_COMPILER_DETERMINATION
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_COMPILER_ERROR_MESSAGE
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_QUERY_DATA_READABLE_TITLE
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_QUERY_DATA_SEMANTIC_FORMAT
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_QUESTION_TYPE
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_QUESTION_COVERAGE
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_TIME_FRAME_START
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_TIME_FRAME_END
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_TIME_FRAME_IS_AGNOSTIC
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_TIME_FRAME_IS_DEFAULT
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATUS_CLS
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATUS_ANSWER
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATUS_CHART
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATUS_GENERAL
+  - DOGFOODING.PRODUCTION.INQUIRIES.PIN_DATA_CAN_BE_PINNED
+  - DOGFOODING.PRODUCTION.INQUIRIES.PIN_DATA_IS_PINNED
+  - DOGFOODING.PRODUCTION.INQUIRIES.PIN_DATA_TIME_FRAME_AVAILABLE
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATS_DATA_AVAILABILITY_DURATION_SECS
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATS_DATA_COLLECTION_DURATION_SECS
+  - DOGFOODING.PRODUCTION.INQUIRIES.STATS_DATA_RETRIEVAL_DURATION_SECS
+  - DOGFOODING.PRODUCTION.INQUIRIES.DASHBOARD_ELEMENT_ID
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_QUESTION
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_USER_INPUT
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_SQL_QUERY
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_EXPLANATION
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_ANSWER
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_TIMEFRAME_REASONING
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_SEMANTIC_REASONING
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_ENTITIES_USED
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_REFERENCE_OVERVIEW
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_REFERENCE_DATA_DEFINITION_DESCRIPTION
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_REFERENCE_DATA_DEFINITION_TYPE
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_REFERENCE_CONCEPTS
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_DATA_LENGTH
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_DIMENSIONS
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_COMPANY_INFO
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_THINKING_MESSAGES
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_TABLES_INFO
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_CHART_DATA
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_CLASSIFIER_DATA
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_SQL_GEN_INFO
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_GROUNDING_DATA
+  - DOGFOODING.PRODUCTION.INQUIRIES.CONTEXT_QUERY_RESULT_DATA
+  - DOGFOODING.PRODUCTION.INQUIRIES.CREDITS
+  relationship_columns:
+  - analytics_inquiry_sessions._ID
+  - analytics_inquiry_sessions.CREATED_AT
+  - analytics_inquiry_sessions.UPDATED_AT
+  - analytics_inquiry_sessions.ACCOUNT_ID
+  - analytics_inquiry_sessions.CUSTOMER_NAME
+  - analytics_inquiry_sessions.SESSION_ID
+  - analytics_inquiry_sessions.INQUIRY_ID
+  - analytics_inquiry_sessions.INQUIRY_TYPE
+  - analytics_inquiry_sessions.PARENT_INQUIRY_ID
+  - analytics_inquiry_sessions.CLONED_FROM
+  - analytics_inquiry_sessions.CREATED_BY_SCHEDULER
+  - analytics_inquiry_sessions.CREATED_BY_MCP
+  - analytics_inquiry_sessions.CREATED_BY_REGRESSION_TEST
+  - analytics_inquiry_sessions.CREATED_BY_SLACK
+  - analytics_inquiry_sessions.IS_TEST_USER
+  - analytics_inquiry_sessions.IS_LONG_RUNNING
+  - analytics_inquiry_sessions.ELIGIBLE_FOR_TEST_SET
+  - analytics_inquiry_sessions.USER_ID
+  - analytics_inquiry_sessions.USER_EMAIL
+  - analytics_inquiry_sessions.ENV
+  - analytics_inquiry_sessions.GIT_COMMIT_HASH
+  - analytics_inquiry_sessions.SEMANTIC_STATEMENTS_VERSION_ID
+  - analytics_inquiry_sessions.DATA_AT
+  - analytics_inquiry_sessions.STREAMING_AT
+  - analytics_inquiry_sessions.FINISHED_AT
+  - analytics_inquiry_sessions.CONTEXT_CLS
+  - analytics_inquiry_sessions.CONTEXT_ANSWER_TYPE
+  - analytics_inquiry_sessions.CONTEXT_SELECTED_VIEW
+  - analytics_inquiry_sessions.CONTEXT_IS_CACHED
+  - analytics_inquiry_sessions.CONTEXT_ENHANCE_QUESTION
+  - analytics_inquiry_sessions.CONTEXT_COMPILER_CHOSEN_MODEL
+  - analytics_inquiry_sessions.CONTEXT_COMPILER_DETERMINATION
+  - analytics_inquiry_sessions.CONTEXT_COMPILER_ERROR_MESSAGE
+  - analytics_inquiry_sessions.CONTEXT_QUERY_DATA_READABLE_TITLE
+  - analytics_inquiry_sessions.CONTEXT_QUERY_DATA_SEMANTIC_FORMAT
+  - analytics_inquiry_sessions.CONTEXT_QUESTION_TYPE
+  - analytics_inquiry_sessions.CONTEXT_QUESTION_COVERAGE
+  - analytics_inquiry_sessions.CONTEXT_TIME_FRAME_START
+  - analytics_inquiry_sessions.CONTEXT_TIME_FRAME_END
+  - analytics_inquiry_sessions.CONTEXT_TIME_FRAME_IS_AGNOSTIC
+  - analytics_inquiry_sessions.CONTEXT_TIME_FRAME_IS_DEFAULT
+  - analytics_inquiry_sessions.STATUS_CLS
+  - analytics_inquiry_sessions.STATUS_ANSWER
+  - analytics_inquiry_sessions.STATUS_CHART
+  - analytics_inquiry_sessions.STATUS_GENERAL
+  - analytics_inquiry_sessions.PIN_DATA_CAN_BE_PINNED
+  - analytics_inquiry_sessions.PIN_DATA_IS_PINNED
+  - analytics_inquiry_sessions.PIN_DATA_TIME_FRAME_AVAILABLE
+  - analytics_inquiry_sessions.STATS_DATA_AVAILABILITY_DURATION_SECS
+  - analytics_inquiry_sessions.STATS_DATA_COLLECTION_DURATION_SECS
+  - analytics_inquiry_sessions.STATS_DATA_RETRIEVAL_DURATION_SECS
+  - analytics_inquiry_sessions.DASHBOARD_ELEMENT_ID
+  - analytics_inquiry_sessions.CONTEXT_QUESTION
+  - analytics_inquiry_sessions.CONTEXT_USER_INPUT
+  - analytics_inquiry_sessions.CONTEXT_SQL_QUERY
+  - analytics_inquiry_sessions.CONTEXT_EXPLANATION
+  - analytics_inquiry_sessions.CONTEXT_ANSWER
+  - analytics_inquiry_sessions.CONTEXT_TIMEFRAME_REASONING
+  - analytics_inquiry_sessions.CONTEXT_SEMANTIC_REASONING
+  - analytics_inquiry_sessions.CONTEXT_ENTITIES_USED
+  - analytics_inquiry_sessions.CONTEXT_REFERENCE_OVERVIEW
+  - analytics_inquiry_sessions.CONTEXT_REFERENCE_DATA_DEFINITION_DESCRIPTION
+  - analytics_inquiry_sessions.CONTEXT_REFERENCE_DATA_DEFINITION_TYPE
+  - analytics_inquiry_sessions.CONTEXT_REFERENCE_CONCEPTS
+  - analytics_inquiry_sessions.CONTEXT_DATA_LENGTH
+  - analytics_inquiry_sessions.CONTEXT_DIMENSIONS
+  - analytics_inquiry_sessions.CONTEXT_COMPANY_INFO
+  - analytics_inquiry_sessions.CONTEXT_THINKING_MESSAGES
+  - analytics_inquiry_sessions.CONTEXT_TABLES_INFO
+  - analytics_inquiry_sessions.CONTEXT_CHART_DATA
+  - analytics_inquiry_sessions.CONTEXT_CLASSIFIER_DATA
+  - analytics_inquiry_sessions.CONTEXT_SQL_GEN_INFO
+  - analytics_inquiry_sessions.CONTEXT_GROUNDING_DATA
+  - analytics_inquiry_sessions.CONTEXT_QUERY_RESULT_DATA
+  - analytics_inquiry_sessions.CREDITS
+classification:
+  example_questions:
+  - How many inquiries were created last month?
+  - What is the average query execution time for inquiries?
+  - Which users have asked the most inquiries?
+  - What percentage of inquiries were created by the scheduler versus the UI?
+  - What is the average classification and SQL generation time for inquiries?
+  - How many inquiries failed with compiler errors?
+  - What are the most common AI models chosen for processing inquiries?
+  - What is the average streaming time for completed inquiries?
+  - How many inquiries are marked as long-running?
+  - What is the total number of credits consumed by all inquiries?
+  - Which accounts have the highest number of inquiries?
+  - What percentage of inquiries have cached results?
+  - What is the average SQL execution time for inquiries?
+  - How many inquiries have a parent inquiry reference?
+  - What are the most frequent compiler error messages in failed inquiries?
+semantic_dimension_ids:
+- sem_dim_KrafwhKL
+- sem_dim_sDjZYEjE

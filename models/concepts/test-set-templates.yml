@@ -1,0 +1,144 @@
+id: tx_ZPWUcbdk
+kind: concept
+name: Test Set Templates
+definition: Test Set Templates define reusable configurations for regression testing
+  the Jedify semantic layer. Each template specifies a set of test inquiries to execute
+  repeatedly over time. Templates are executed as test runs, which generate individual
+  test cases and instances for tracking performance and detecting regressions.
+base_query:
+  sql: "WITH regression_templates AS\n  (SELECT TEMPLATE_ID,\n          ACCOUNT_ID,\n\
+    \          USER_ID,\n          TITLE AS TEMPLATE_TITLE,\n          DESCRIPTION\
+    \ AS TEMPLATE_DESCRIPTION,\n          STATUS AS TEMPLATE_STATUS,\n          CREATED_AT\
+    \ AS TEMPLATE_CREATED_AT,\n          UPDATED_AT AS TEMPLATE_UPDATED_AT,\n    \
+    \      INQUIRY_IDS AS TEMPLATE_INQUIRY_IDS,\n          ARRAY_SIZE(INQUIRY_IDS)\
+    \ AS TEMPLATE_INQUIRY_COUNT\n   FROM DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES\n\
+    \   WHERE IS_DELETED = FALSE)\nSELECT *\nFROM regression_templates;"
+  explanation: 'This base query defines Test Set Templates as the reusable configuration
+    entities that power regression testing for the Jedify semantic layer. The query
+    retrieves all active (non-deleted) templates from the REGRESSION_TEST_TEMPLATES
+    table, capturing essential metadata that describes each template''s identity,
+    ownership, and composition. Each template is uniquely identified by TEMPLATE_ID
+    and associated with an ACCOUNT_ID and USER_ID, establishing clear ownership and
+    organizational boundaries. The query includes descriptive fields (TITLE and DESCRIPTION)
+    that explain the template''s purpose, a STATUS field for tracking the template''s
+    lifecycle state, and temporal fields (CREATED_AT and UPDATED_AT) for understanding
+    template evolution over time.
+
+
+    A critical aspect of this query is its handling of the INQUIRY_IDS array column,
+    which contains the list of test inquiries that will be executed when the template
+    runs. By including both the raw INQUIRY_IDS array and calculating TEMPLATE_INQUIRY_COUNT
+    using ARRAY_SIZE, the query provides immediate insight into template complexity
+    and scope. This dual representation enables both detailed drill-down analysis
+    (examining specific inquiries within a template) and high-level metrics (comparing
+    templates by the number of tests they contain). The query''s filtering on IS_DELETED
+    = FALSE ensures that only currently active templates are included, providing a
+    clean view of the operational testing infrastructure.
+
+
+    This base query establishes the foundation for comprehensive analysis of regression
+    testing patterns, including template utilization rates, ownership distribution
+    across users and accounts, template lifecycle management, and the relationship
+    between template complexity and testing outcomes. The inclusion of both temporal
+    fields enables time-series analysis of template creation and modification patterns,
+    while the status field supports operational monitoring of template health and
+    readiness. As the foundation for the Test Set Templates entity, this query will
+    support attributes and dimensions that track testing coverage, identify testing
+    gaps, and measure the effectiveness of the regression testing framework over time.'
+attributes:
+- id: attr_template_id
+  name: TEMPLATE ID
+  definition: Unique identifier for the test set template
+  sql: SELECT TEMPLATE_ID FROM (SELECT TEMPLATE_ID, ACCOUNT_ID, USER_ID, TITLE as
+    TEMPLATE_TITLE, DESCRIPTION as TEMPLATE_DESCRIPTION, STATUS as TEMPLATE_STATUS,
+    CREATED_AT as TEMPLATE_CREATED_AT, UPDATED_AT as TEMPLATE_UPDATED_AT, INQUIRY_IDS
+    as TEMPLATE_INQUIRY_IDS, ARRAY_SIZE(INQUIRY_IDS) as TEMPLATE_INQUIRY_COUNT FROM
+    DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES WHERE IS_DELETED = FALSE)
+- id: attr_template_title
+  name: TEMPLATE TITLE
+  definition: The title or name of the test set template
+  sql: SELECT TITLE as TEMPLATE_TITLE FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+- id: attr_template_description
+  name: TEMPLATE DESCRIPTION
+  definition: Detailed description of what the test set template covers
+  sql: SELECT DESCRIPTION as TEMPLATE_DESCRIPTION FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+- id: attr_template_created_at
+  name: TEMPLATE CREATED AT
+  definition: Timestamp when the test set template was created
+  sql: SELECT CREATED_AT as TEMPLATE_CREATED_AT FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+- id: attr_template_updated_at
+  name: TEMPLATE UPDATED AT
+  definition: Timestamp when the test set template was last updated
+  sql: SELECT UPDATED_AT as TEMPLATE_UPDATED_AT FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+- id: attr_template_inquiry_ids
+  name: TEMPLATE INQUIRY IDS
+  definition: Array of inquiry IDs included in the test set template
+  sql: SELECT INQUIRY_IDS as TEMPLATE_INQUIRY_IDS FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+- id: attr_template_inquiry_count
+  name: TEMPLATE INQUIRY COUNT
+  definition: Count of inquiries included in the test set template
+  sql: SELECT ARRAY_SIZE(INQUIRY_IDS) as TEMPLATE_INQUIRY_COUNT FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Account identifier to segment templates by account ownership
+  sql: SELECT ACCOUNT_ID FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES WHERE
+    IS_DELETED = FALSE
+- id: attr_user_id
+  name: USER ID
+  definition: User identifier to segment templates by creator or owner
+  sql: SELECT USER_ID FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES WHERE IS_DELETED
+    = FALSE
+- id: attr_template_status
+  name: TEMPLATE STATUS
+  definition: Status of the test set template for filtering and segmentation
+  sql: SELECT STATUS as TEMPLATE_STATUS FROM DOGFOODING.ANALYTICS.REGRESSION_TEST_TEMPLATES
+    WHERE IS_DELETED = FALSE
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES
+  columns:
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.TEMPLATE_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.USER_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.TITLE
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.DESCRIPTION
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.STATUS
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.CREATED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.UPDATED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.INQUIRY_IDS
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_TEMPLATES.IS_DELETED
+  relationship_columns:
+  - regression_templates.TEMPLATE_ID
+  - regression_templates.ACCOUNT_ID
+  - regression_templates.USER_ID
+  - regression_templates.TEMPLATE_TITLE
+  - regression_templates.TEMPLATE_DESCRIPTION
+  - regression_templates.TEMPLATE_STATUS
+  - regression_templates.TEMPLATE_CREATED_AT
+  - regression_templates.TEMPLATE_UPDATED_AT
+  - regression_templates.TEMPLATE_INQUIRY_IDS
+  - regression_templates.TEMPLATE_INQUIRY_COUNT
+classification:
+  example_questions:
+  - What is the title and description of test set template with ID 12345?
+  - How many inquiries are included in the test set template titled 'Core Analytics
+    Tests'?
+  - Which test set templates were created after January 1, 2024?
+  - What is the status of all test set templates owned by user ID 789?
+  - List all test set templates that belong to account ID 456
+  - What are the inquiry IDs included in the test set template with ID 98765?
+  - When was the test set template titled 'Semantic Layer Validation' last updated?
+  - Which test set templates have more than 10 inquiries?
+  - What is the account ID associated with test set template ID 54321?
+  - Show me all test set templates with status 'active'
+  - Which user created the test set template with ID 11111?
+  - What are all the test set templates that were updated in the last 30 days?
+  - How many test inquiries does each test set template contain?
+  - What is the creation date of the test set template titled 'Regression Suite v2'?
+  - List the template IDs for all test set templates owned by account ID 999

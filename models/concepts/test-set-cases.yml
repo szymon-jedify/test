@@ -1,0 +1,171 @@
+id: tx_sbIDjeXe
+kind: concept
+name: Test Set Cases
+definition: Tracks the result of each individual question within a regression test
+  run. Each case corresponds to one original inquiry being tested, capturing whether
+  it passed or failed, any error messages, and timing. Use this entity to answer questions
+  about pass/fail rates per question, which questions are failing, error analysis,
+  and case-level performance within a run.
+base_query:
+  sql: "WITH regression_test_cases AS\n  (SELECT RUN_ID,\n          TEMPLATE_ID,\n\
+    \          TEMPLATE_NAME,\n          ACCOUNT_ID,\n          ENV,\n          ORIGINAL_INQUIRY_ID,\n\
+    \          CASE_STATUS,\n          ERROR_MESSAGE,\n          CASE_STARTED_AT,\n\
+    \          CASE_COMPLETED_AT,\n          RUN_CREATED_AT,\n          EVALUATION,\n\
+    \          REFRESH,\n          TEST_INSTANCES\n   FROM DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES)\n\
+    SELECT *\nFROM regression_test_cases"
+  explanation: 'This base query defines the Test Set Cases entity, which provides
+    granular visibility into individual test case results within regression testing
+    runs. Each row represents a single question or inquiry being tested as part of
+    a larger regression test suite, capturing the complete lifecycle from execution
+    start to completion. The query pulls from the REGRESSION_TEST_CASES table in the
+    DOGFOODING.PRODUCTION schema, selecting key fields that track test identification
+    (RUN_ID, TEMPLATE_ID, TEMPLATE_NAME, ORIGINAL_INQUIRY_ID), execution results (CASE_STATUS,
+    ERROR_MESSAGE), timing metrics (CASE_STARTED_AT, CASE_COMPLETED_AT, RUN_CREATED_AT),
+    and contextual metadata (ACCOUNT_ID, ENV, EVALUATION, REFRESH, TEST_INSTANCES).
+
+
+    The business purpose of this entity aligns directly with quality assurance and
+    regression testing workflows. It enables teams to drill down from high-level test
+    run summaries to understand which specific questions are passing or failing, what
+    errors are occurring, and how long individual test cases take to execute. The
+    CASE_STATUS field serves as the primary indicator of test success or failure,
+    while ERROR_MESSAGE provides diagnostic information for failed cases. The temporal
+    fields allow for performance analysis and trend tracking over time, helping identify
+    whether specific test cases are becoming slower or more error-prone.
+
+
+    This base query establishes a foundation for comprehensive test case analysis
+    at the most granular level. The data scope is not explicitly time-constrained,
+    suggesting it captures the full historical record of all regression test cases
+    executed. The granularity is at the individual test case level, meaning analysts
+    can aggregate upward to understand patterns by template, run, environment, or
+    account. Key columns like RUN_ID enable linking to parent test run entities, while
+    TEMPLATE_ID and ORIGINAL_INQUIRY_ID allow grouping and comparison across similar
+    test scenarios. The ENV field supports environment-based segmentation (production
+    vs. staging), and the timestamp fields enable time-series analysis of test reliability
+    and performance trends.'
+attributes:
+- id: attr_run_id
+  name: RUN ID
+  definition: Unique identifier for each regression test run
+  type: id
+  sql: SELECT RUN_ID FROM regression_test_cases
+- id: attr_template_id
+  name: TEMPLATE ID
+  definition: Unique identifier for the template associated with each test case
+  type: id
+  sql: SELECT TEMPLATE_ID FROM regression_test_cases
+- id: attr_template_name
+  name: TEMPLATE NAME
+  definition: Name of the template associated with each test case
+  type: text
+  sql: SELECT TEMPLATE_NAME FROM regression_test_cases
+- id: attr_account_id
+  name: ACCOUNT ID
+  definition: Unique identifier for the account involved in the test case
+  type: id
+  sql: SELECT ACCOUNT_ID FROM regression_test_cases
+- id: attr_original_inquiry_id
+  name: ORIGINAL INQUIRY ID
+  definition: Unique identifier for the original inquiry being tested in this case
+  type: id
+  sql: SELECT ORIGINAL_INQUIRY_ID FROM regression_test_cases
+- id: attr_case_status
+  name: CASE STATUS
+  definition: Pass or fail outcome status of the regression test case
+  type: boolean
+  sql: SELECT CASE_STATUS FROM regression_test_cases
+- id: attr_error_message
+  name: ERROR MESSAGE
+  definition: Error message generated during test case execution, if any failure occurred
+  type: text
+  sql: SELECT ERROR_MESSAGE FROM regression_test_cases
+- id: attr_case_started_at
+  name: CASE STARTED AT
+  definition: Timestamp when the test case execution started
+  type: timestamp
+  sql: SELECT CASE_STARTED_AT FROM regression_test_cases
+- id: attr_case_completed_at
+  name: CASE COMPLETED AT
+  definition: Timestamp when the test case execution completed
+  type: timestamp
+  sql: SELECT CASE_COMPLETED_AT FROM regression_test_cases
+- id: attr_run_created_at
+  name: RUN CREATED AT
+  definition: Timestamp when the test run was created
+  type: timestamp
+  sql: SELECT RUN_CREATED_AT FROM regression_test_cases
+- id: attr_evaluation
+  name: EVALUATION
+  definition: Structured evaluation results including consistency scores, dimension-level
+    scores, pass/fail status, and summary
+  type: dictionary
+  sql: SELECT EVALUATION FROM regression_test_cases
+- id: attr_refresh
+  name: REFRESH
+  definition: Metadata about refresh operations including status, error messages,
+    and completion timestamps
+  type: dictionary
+  sql: SELECT REFRESH FROM regression_test_cases
+- id: attr_test_instances
+  name: TEST INSTANCES
+  definition: Array of test instance records detailing execution results, timestamps,
+    and statuses of individual test inquiries
+  type: array
+  sql: SELECT TEST_INSTANCES FROM regression_test_cases
+- id: attr_env
+  name: ENV
+  definition: Environment where the test case was executed (e.g., production, staging,
+    development) for filtering and segmenting test results by deployment context
+  type: text
+  sql: SELECT ENV FROM regression_test_cases
+physical_bindings:
+  tables:
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES
+  columns:
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.RUN_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.TEMPLATE_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.TEMPLATE_NAME
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.ACCOUNT_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.ENV
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.ORIGINAL_INQUIRY_ID
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.CASE_STATUS
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.ERROR_MESSAGE
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.CASE_STARTED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.CASE_COMPLETED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.RUN_CREATED_AT
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.EVALUATION
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.REFRESH
+  - DOGFOODING.PRODUCTION.REGRESSION_TEST_CASES.TEST_INSTANCES
+  relationship_columns:
+  - regression_test_cases.RUN_ID
+  - regression_test_cases.TEMPLATE_ID
+  - regression_test_cases.TEMPLATE_NAME
+  - regression_test_cases.ACCOUNT_ID
+  - regression_test_cases.ENV
+  - regression_test_cases.ORIGINAL_INQUIRY_ID
+  - regression_test_cases.CASE_STATUS
+  - regression_test_cases.ERROR_MESSAGE
+  - regression_test_cases.CASE_STARTED_AT
+  - regression_test_cases.CASE_COMPLETED_AT
+  - regression_test_cases.RUN_CREATED_AT
+  - regression_test_cases.EVALUATION
+  - regression_test_cases.REFRESH
+  - regression_test_cases.TEST_INSTANCES
+classification:
+  example_questions:
+  - What is the pass/fail status of all test cases in run ID 12345?
+  - Which test cases failed in the last 7 days?
+  - How many test cases passed versus failed for template ID 789?
+  - What are the error messages for all failed test cases?
+  - Show me all test cases for account ID 456
+  - What is the average execution time for test cases by template name?
+  - Which original inquiry IDs have failing test cases?
+  - How many test cases were executed in the production environment versus staging?
+  - What are the most common error messages across all failed cases?
+  - Show me all test cases that started but never completed
+  - What is the total count of test cases per run ID?
+  - Which templates have the highest failure rate?
+  - What test cases were executed between January 1st and January 31st?
+  - How long did each test case take to complete for run ID 999?
+  - What is the distribution of test case statuses by environment?
